@@ -1,0 +1,76 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-win32:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up MSVC x64_x86 (Win32 target)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64_x86
+
+      - name: Configure CMake (Release, Win32)
+        shell: cmd
+        run: cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -B build
+
+      - name: Build Hellforge.dll
+        shell: cmd
+        run: cmake --build build --config Release
+
+      - name: Stage release package and checksums
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $stageDir = "release_stage"
+          $zipName = "Hellforge-$tag.zip"
+
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          Copy-Item "build/bin/Release/Hellforge.dll" "$stageDir/"
+          Copy-Item -Recurse "build/bin/Release/config" "$stageDir/config"
+          Copy-Item -Recurse "build/bin/Release/assets" "$stageDir/assets"
+          Copy-Item "scripts/enable_hellforge.bat" "$stageDir/"
+          Copy-Item "scripts/disable_hellforge.bat" "$stageDir/"
+          Copy-Item "README.md" "$stageDir/"
+          if (Test-Path "LICENSE") {
+            Copy-Item "LICENSE" "$stageDir/"
+          }
+
+          Compress-Archive -Path "$stageDir/*" -DestinationPath $zipName -Force
+
+          $dllHash = (Get-FileHash "build/bin/Release/Hellforge.dll" -Algorithm SHA256).Hash.ToLower()
+          "$dllHash  Hellforge.dll" | Out-File -FilePath "Hellforge.dll.sha256" -Encoding ascii
+
+          $zipHash = (Get-FileHash $zipName -Algorithm SHA256).Hash.ToLower()
+          "$zipHash  $zipName" | Out-File -FilePath "$zipName.sha256" -Encoding ascii
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hellforge-${{ github.ref_name }}
+          path: |
+            Hellforge-${{ github.ref_name }}.zip
+            Hellforge-${{ github.ref_name }}.zip.sha256
+            Hellforge.dll.sha256
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            Hellforge-${{ github.ref_name }}.zip
+            Hellforge-${{ github.ref_name }}.zip.sha256
+            Hellforge.dll.sha256

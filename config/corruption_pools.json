@@ -1,0 +1,6854 @@
+{
+  "schema_version": 2,
+  "pd2_season": "Season 14",
+  "notes": "Generated directly from local PD2 Season 14 CubeMain.txt and Properties.txt (read-only). Includes verified prop_id, cube_value, cube_value_sock, and cube_value_white fields for D2Common#10914.",
+  "pools": [
+    {
+      "id": "weapons",
+      "display_name": "Weapons",
+      "item_categories": [
+        "sword",
+        "axe",
+        "mace",
+        "polearm",
+        "spear",
+        "bow",
+        "crossbow",
+        "staff",
+        "wand",
+        "scepter",
+        "dagger",
+        "claw",
+        "orb",
+        "throwing"
+      ],
+      "item_type_ids": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        38,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        55,
+        57,
+        67,
+        68,
+        85,
+        86,
+        87,
+        88,
+        114,
+        116,
+        204,
+        206,
+        219,
+        228,
+        229
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "weapons_c27",
+          "label": "+1 All Skills",
+          "rolls": [
+            {
+              "stat": "All Skills",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 15,
+              "unit": "",
+              "prop_id": 104,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 27,
+          "cube_value": 960,
+          "cube_value_sock": 940,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:27"
+        },
+        {
+          "id": "weapons_c14",
+          "label": "-Enemy Cold Res",
+          "rolls": [
+            {
+              "stat": "Enemy Cold Res",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 255,
+              "unit": "%",
+              "prop_id": 234,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 14,
+          "cube_value": 795,
+          "cube_value_sock": 692,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:14"
+        },
+        {
+          "id": "weapons_c12",
+          "label": "-Enemy Fire Res",
+          "rolls": [
+            {
+              "stat": "Enemy Fire Res",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 255,
+              "unit": "%",
+              "prop_id": 232,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 12,
+          "cube_value": 765,
+          "cube_value_sock": 647,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:12"
+        },
+        {
+          "id": "weapons_c13",
+          "label": "-Enemy Light Res",
+          "rolls": [
+            {
+              "stat": "Enemy Light Res",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 255,
+              "unit": "%",
+              "prop_id": 233,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 13,
+          "cube_value": 780,
+          "cube_value_sock": 670,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:13"
+        },
+        {
+          "id": "weapons_c15",
+          "label": "-Enemy Poison Res",
+          "rolls": [
+            {
+              "stat": "Enemy Poison Res",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 255,
+              "unit": "%",
+              "prop_id": 235,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 15,
+          "cube_value": 810,
+          "cube_value_sock": 715,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:15"
+        },
+        {
+          "id": "weapons_c5",
+          "label": "AR vs Demons & ED vs Demons",
+          "rolls": [
+            {
+              "stat": "AR vs Demons",
+              "min": 200,
+              "max": 200,
+              "unlocked_min": 1,
+              "unlocked_max": 895,
+              "unit": "",
+              "prop_id": 100,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "ED vs Demons",
+              "min": 100,
+              "max": 150,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 98,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 5,
+          "cube_value": 600,
+          "cube_value_sock": 400,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:5"
+        },
+        {
+          "id": "weapons_c77",
+          "label": "AR vs Undead & ED vs Undead",
+          "rolls": [
+            {
+              "stat": "AR vs Undead",
+              "min": 200,
+              "max": 200,
+              "unlocked_min": 1,
+              "unlocked_max": 895,
+              "unit": "",
+              "prop_id": 101,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "ED vs Undead",
+              "min": 100,
+              "max": 150,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 99,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 77,
+          "cube_value": 750,
+          "cube_value_sock": 625,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:77"
+        },
+        {
+          "id": "weapons_c3",
+          "label": "Attack Rating",
+          "rolls": [
+            {
+              "stat": "Attack Rating",
+              "min": 150,
+              "max": 250,
+              "unlocked_min": 1,
+              "unlocked_max": 1023,
+              "unit": "",
+              "prop_id": 15,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 3,
+          "cube_value": 550,
+          "cube_value_sock": 325,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:3"
+        },
+        {
+          "id": "weapons_c26",
+          "label": "Attack Rating & Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Attack Rating",
+              "min": 250,
+              "max": 250,
+              "unlocked_min": 1,
+              "unlocked_max": 1023,
+              "unit": "",
+              "prop_id": 15,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Enhanced Damage",
+              "min": 80,
+              "max": 120,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 26,
+          "cube_value": 950,
+          "cube_value_sock": 925,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:26"
+        },
+        {
+          "id": "weapons_c29",
+          "label": "Cold Skill Dmg & FCR",
+          "rolls": [
+            {
+              "stat": "Cold Skill Damage",
+              "min": 5,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 461,
+              "unit": "%",
+              "prop_id": 246,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 86,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 29,
+          "cube_value": 980,
+          "cube_value_sock": 970,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:29"
+        },
+        {
+          "id": "weapons_c21",
+          "label": "Crushing Blow",
+          "rolls": [
+            {
+              "stat": "Crushing Blow",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 108,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 21,
+          "cube_value": 900,
+          "cube_value_sock": 850,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:21"
+        },
+        {
+          "id": "weapons_c19",
+          "label": "Deadly Strike",
+          "rolls": [
+            {
+              "stat": "Deadly Strike",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 113,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 19,
+          "cube_value": 870,
+          "cube_value_sock": 805,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:19"
+        },
+        {
+          "id": "weapons_c25",
+          "label": "Deadly Strike & Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Deadly Strike",
+              "min": 25,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 113,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Enhanced Damage",
+              "min": 50,
+              "max": 70,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 25,
+          "cube_value": 940,
+          "cube_value_sock": 910,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:25"
+        },
+        {
+          "id": "weapons_c2",
+          "label": "Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Enhanced Damage",
+              "min": 40,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 2,
+          "cube_value": 525,
+          "cube_value_sock": 287,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:2"
+        },
+        {
+          "id": "weapons_c16",
+          "label": "FCR",
+          "rolls": [
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 86,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 16,
+          "cube_value": 725,
+          "cube_value_sock": 587,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:16"
+        },
+        {
+          "id": "weapons_c16",
+          "label": "FCR",
+          "rolls": [
+            {
+              "stat": "Faster Cast Rate",
+              "min": 20,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 86,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 16,
+          "cube_value": 825,
+          "cube_value_sock": 587,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:16"
+        },
+        {
+          "id": "weapons_c28",
+          "label": "Fire Skill Dmg & FCR",
+          "rolls": [
+            {
+              "stat": "Fire Skill Damage",
+              "min": 5,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 461,
+              "unit": "%",
+              "prop_id": 244,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 86,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 28,
+          "cube_value": 970,
+          "cube_value_sock": 955,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:28"
+        },
+        {
+          "id": "weapons_c20",
+          "label": "IAS",
+          "rolls": [
+            {
+              "stat": "Increased Attack Speed",
+              "min": 30,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 55,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 20,
+          "cube_value": 885,
+          "cube_value_sock": 827,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:20"
+        },
+        {
+          "id": "weapons_c23",
+          "label": "IAS & Crushing Blow",
+          "rolls": [
+            {
+              "stat": "Increased Attack Speed",
+              "min": 30,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 55,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Crushing Blow",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 108,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 23,
+          "cube_value": 920,
+          "cube_value_sock": 880,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:23"
+        },
+        {
+          "id": "weapons_c22",
+          "label": "IAS & Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Increased Attack Speed",
+              "min": 20,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 55,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Enhanced Damage",
+              "min": 80,
+              "max": 120,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 22,
+          "cube_value": 910,
+          "cube_value_sock": 865,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:22"
+        },
+        {
+          "id": "weapons_c24",
+          "label": "Ignore Target Def & Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Ignore Target's Defense",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 92,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Enhanced Damage",
+              "min": 60,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 24,
+          "cube_value": 930,
+          "cube_value_sock": 895,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:24"
+        },
+        {
+          "id": "weapons_c8",
+          "label": "LAEK",
+          "rolls": [
+            {
+              "stat": "Life after Kill",
+              "min": 3,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 254,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 8,
+          "cube_value": 675,
+          "cube_value_sock": 512,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:8"
+        },
+        {
+          "id": "weapons_c17",
+          "label": "Life Leech & Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Life Stolen per Hit",
+              "min": 5,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 66,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Enhanced Damage",
+              "min": 40,
+              "max": 60,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 17,
+          "cube_value": 840,
+          "cube_value_sock": 760,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:17"
+        },
+        {
+          "id": "weapons_c4",
+          "label": "Life on Hit",
+          "rolls": [
+            {
+              "stat": "Life on Hit",
+              "min": 3,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 332,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 4,
+          "cube_value": 575,
+          "cube_value_sock": 362,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:4"
+        },
+        {
+          "id": "weapons_c30",
+          "label": "Light Skill Dmg & FCR",
+          "rolls": [
+            {
+              "stat": "Light Skill Damage",
+              "min": 5,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 461,
+              "unit": "%",
+              "prop_id": 245,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 86,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 30,
+          "cube_value": 990,
+          "cube_value_sock": 985,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:30"
+        },
+        {
+          "id": "weapons_c9",
+          "label": "MAEK",
+          "rolls": [
+            {
+              "stat": "Mana after Kill",
+              "min": 3,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 110,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 9,
+          "cube_value": 700,
+          "cube_value_sock": 550,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:9"
+        },
+        {
+          "id": "weapons_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 650,
+          "cube_value_sock": 475,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "weapons_c91",
+          "label": "Monster Def/Hit",
+          "rolls": [
+            {
+              "stat": "Monster Defense per Hit",
+              "min": -60,
+              "max": -40,
+              "unlocked_min": -60,
+              "unlocked_max": 767,
+              "unit": "",
+              "prop_id": 97,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 91,
+          "cube_value": 855,
+          "cube_value_sock": 782,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:91"
+        },
+        {
+          "id": "weapons_c31",
+          "label": "Poison Skill Dmg & FCR",
+          "rolls": [
+            {
+              "stat": "Poison Skill Damage",
+              "min": 5,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 461,
+              "unit": "%",
+              "prop_id": 247,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 86,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 31,
+          "cube_value": 1000,
+          "cube_value_sock": 1000,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:31"
+        },
+        {
+          "id": "weapons_c6",
+          "label": "Requirements",
+          "rolls": [
+            {
+              "stat": "Requirements",
+              "min": -50,
+              "max": -25,
+              "unlocked_min": -100,
+              "unlocked_max": -1,
+              "unit": "%",
+              "prop_id": 75,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 6,
+          "cube_value": 625,
+          "cube_value_sock": 437,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:6"
+        },
+        {
+          "id": "weapons_sockets",
+          "label": "Sockets",
+          "rolls": [
+            {
+              "stat": "Sockets",
+              "min": 1,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 6,
+              "unit": "",
+              "prop_id": 133,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 32,
+          "cube_value": 500,
+          "cube_value_sock": 0,
+          "cube_value_white": 1000,
+          "is_sockets": true,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:32"
+        },
+        {
+          "id": "weapons_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 250,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "body_armor",
+      "display_name": "Body Armor",
+      "item_categories": [
+        "armor"
+      ],
+      "item_type_ids": [
+        3,
+        73
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "body_armor_c50",
+          "label": "+1 All Skills",
+          "rolls": [
+            {
+              "stat": "All Skills",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 15,
+              "unit": "",
+              "prop_id": 104,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 50,
+          "cube_value": 925,
+          "cube_value_sock": 888,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:50"
+        },
+        {
+          "id": "body_armor_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 20,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 937,
+          "cube_value_sock": 907,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "body_armor_c45",
+          "label": "Cannot Be Frozen",
+          "rolls": [
+            {
+              "stat": "Cannot Be Frozen",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 115,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 45,
+          "cube_value": 840,
+          "cube_value_sock": 760,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:45"
+        },
+        {
+          "id": "body_armor_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 30,
+              "max": 35,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 650,
+          "cube_value_sock": 475,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "body_armor_c62",
+          "label": "Curse Duration Red.",
+          "rolls": [
+            {
+              "stat": "Curse Duration Reduction",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 411,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 62,
+          "cube_value": 780,
+          "cube_value_sock": 670,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:62"
+        },
+        {
+          "id": "body_armor_c33",
+          "label": "Enhanced Defense",
+          "rolls": [
+            {
+              "stat": "Enhanced Defense",
+              "min": 50,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 5,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 33,
+          "cube_value": 530,
+          "cube_value_sock": 295,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:33"
+        },
+        {
+          "id": "body_armor_c42",
+          "label": "FCR",
+          "rolls": [
+            {
+              "stat": "Faster Cast Rate",
+              "min": 20,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 85,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 42,
+          "cube_value": 912,
+          "cube_value_sock": 869,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:42"
+        },
+        {
+          "id": "body_armor_c35",
+          "label": "FHR",
+          "rolls": [
+            {
+              "stat": "Faster Hit Recovery",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 79,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 35,
+          "cube_value": 590,
+          "cube_value_sock": 385,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:35"
+        },
+        {
+          "id": "body_armor_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 30,
+              "max": 35,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 620,
+          "cube_value_sock": 430,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "body_armor_c44",
+          "label": "FRW",
+          "rolls": [
+            {
+              "stat": "Faster Run/Walk",
+              "min": 20,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 76,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 44,
+          "cube_value": 820,
+          "cube_value_sock": 730,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:44"
+        },
+        {
+          "id": "body_armor_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 30,
+              "max": 35,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 680,
+          "cube_value_sock": 520,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "body_armor_c47",
+          "label": "Magic DR (Flat)",
+          "rolls": [
+            {
+              "stat": "Magic Damage Reduced",
+              "min": 6,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 53,
+              "unit": "",
+              "prop_id": 6,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 47,
+          "cube_value": 880,
+          "cube_value_sock": 820,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:47"
+        },
+        {
+          "id": "body_armor_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 560,
+          "cube_value_sock": 340,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "body_armor_c10",
+          "label": "Mana",
+          "rolls": [
+            {
+              "stat": "Mana",
+              "min": 30,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "",
+              "prop_id": 11,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 10,
+          "cube_value": 740,
+          "cube_value_sock": 610,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:10"
+        },
+        {
+          "id": "body_armor_c54",
+          "label": "Max Cold Res & Cold Res",
+          "rolls": [
+            {
+              "stat": "Max Cold Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 36,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Cold Resist",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 54,
+          "cube_value": 975,
+          "cube_value_sock": 963,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:54"
+        },
+        {
+          "id": "body_armor_c53",
+          "label": "Max Fire Res & Fire Res",
+          "rolls": [
+            {
+              "stat": "Max Fire Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 32,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Fire Resist",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 53,
+          "cube_value": 962,
+          "cube_value_sock": 944,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:53"
+        },
+        {
+          "id": "body_armor_c43",
+          "label": "Max Life %",
+          "rolls": [
+            {
+              "stat": "Maximum Life",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 14,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 43,
+          "cube_value": 800,
+          "cube_value_sock": 700,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:43"
+        },
+        {
+          "id": "body_armor_c55",
+          "label": "Max Light Res & Light Res",
+          "rolls": [
+            {
+              "stat": "Max Lightning Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 34,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Lightning Resist",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 55,
+          "cube_value": 987,
+          "cube_value_sock": 982,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:55"
+        },
+        {
+          "id": "body_armor_c56",
+          "label": "Max Poison Res & Poison Res",
+          "rolls": [
+            {
+              "stat": "Max Poison Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 40,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Poison Resist",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 56,
+          "cube_value": 1000,
+          "cube_value_sock": 1000,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:56"
+        },
+        {
+          "id": "body_armor_c52",
+          "label": "Phys DR %",
+          "rolls": [
+            {
+              "stat": "Phys Damage Taken Reduced",
+              "min": 6,
+              "max": 8,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 4,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 52,
+          "cube_value": 950,
+          "cube_value_sock": 925,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:52"
+        },
+        {
+          "id": "body_armor_c46",
+          "label": "Phys DR (Flat)",
+          "rolls": [
+            {
+              "stat": "Physical Damage Reduced",
+              "min": 6,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 53,
+              "unit": "",
+              "prop_id": 3,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 46,
+          "cube_value": 860,
+          "cube_value_sock": 790,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:46"
+        },
+        {
+          "id": "body_armor_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 30,
+              "max": 35,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 710,
+          "cube_value_sock": 565,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "body_armor_c48",
+          "label": "Repairs Durability & Enhanced Defense",
+          "rolls": [
+            {
+              "stat": "Repairs 1 Durability / 4s",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 179,
+              "raw_scale": 1,
+              "raw_fixed": 25
+            },
+            {
+              "stat": "Enhanced Defense",
+              "min": 50,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 5,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 48,
+          "cube_value": 900,
+          "cube_value_sock": 850,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:48"
+        },
+        {
+          "id": "body_armor_c41",
+          "label": "Thorns / clvl",
+          "rolls": [
+            {
+              "stat": "Attacker Takes Damage / clvl",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 511,
+              "unit": "",
+              "prop_id": 165,
+              "raw_scale": 8,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 41,
+          "cube_value": 760,
+          "cube_value_sock": 640,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:41"
+        },
+        {
+          "id": "body_armor_sockets",
+          "label": "Sockets",
+          "rolls": [
+            {
+              "stat": "Sockets",
+              "min": 1,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 6,
+              "unit": "",
+              "prop_id": 133,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 32,
+          "cube_value": 500,
+          "cube_value_sock": 0,
+          "cube_value_white": 1000,
+          "is_sockets": true,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:32"
+        },
+        {
+          "id": "body_armor_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 250,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "helms",
+      "display_name": "Helms & Circlets",
+      "item_categories": [
+        "helm",
+        "circlet",
+        "pelt",
+        "primal_helm"
+      ],
+      "item_type_ids": [
+        37,
+        71,
+        72,
+        75
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "helms_c50",
+          "label": "+1 All Skills",
+          "rolls": [
+            {
+              "stat": "All Skills",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 15,
+              "unit": "",
+              "prop_id": 104,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 50,
+          "cube_value": 925,
+          "cube_value_sock": 888,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:50"
+        },
+        {
+          "id": "helms_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 937,
+          "cube_value_sock": 907,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "helms_c59",
+          "label": "Attack Rating & Light Radius",
+          "rolls": [
+            {
+              "stat": "Attack Rating",
+              "min": 150,
+              "max": 250,
+              "unlocked_min": 1,
+              "unlocked_max": 1023,
+              "unit": "",
+              "prop_id": 15,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Light Radius",
+              "min": 2,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 23,
+              "unit": "",
+              "prop_id": 73,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 59,
+          "cube_value": 900,
+          "cube_value_sock": 850,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:59"
+        },
+        {
+          "id": "helms_c45",
+          "label": "Cannot Be Frozen",
+          "rolls": [
+            {
+              "stat": "Cannot Be Frozen",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 115,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 45,
+          "cube_value": 840,
+          "cube_value_sock": 760,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:45"
+        },
+        {
+          "id": "helms_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 30,
+              "max": 35,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 650,
+          "cube_value_sock": 475,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "helms_c62",
+          "label": "Curse Duration Red.",
+          "rolls": [
+            {
+              "stat": "Curse Duration Reduction",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 411,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 62,
+          "cube_value": 912,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:62"
+        },
+        {
+          "id": "helms_c33",
+          "label": "Enhanced Defense",
+          "rolls": [
+            {
+              "stat": "Enhanced Defense",
+              "min": 50,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 5,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 33,
+          "cube_value": 530,
+          "cube_value_sock": 295,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:33"
+        },
+        {
+          "id": "helms_c35",
+          "label": "FHR",
+          "rolls": [
+            {
+              "stat": "Faster Hit Recovery",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 79,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 35,
+          "cube_value": 590,
+          "cube_value_sock": 385,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:35"
+        },
+        {
+          "id": "helms_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 30,
+              "max": 35,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 620,
+          "cube_value_sock": 430,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "helms_c8",
+          "label": "LAEK",
+          "rolls": [
+            {
+              "stat": "Life after Kill",
+              "min": 3,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 254,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 8,
+          "cube_value": 860,
+          "cube_value_sock": 790,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:8"
+        },
+        {
+          "id": "helms_c57",
+          "label": "Life Leech",
+          "rolls": [
+            {
+              "stat": "Life Stolen per Hit",
+              "min": 3,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 66,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 57,
+          "cube_value": 780,
+          "cube_value_sock": 670,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:57"
+        },
+        {
+          "id": "helms_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 30,
+              "max": 35,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 680,
+          "cube_value_sock": 520,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "helms_c9",
+          "label": "MAEK",
+          "rolls": [
+            {
+              "stat": "Mana after Kill",
+              "min": 3,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 110,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 9,
+          "cube_value": 880,
+          "cube_value_sock": 820,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:9"
+        },
+        {
+          "id": "helms_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 740,
+          "cube_value_sock": 610,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "helms_c58",
+          "label": "Mana Leech",
+          "rolls": [
+            {
+              "stat": "Mana Stolen per Hit",
+              "min": 3,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 65,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 58,
+          "cube_value": 800,
+          "cube_value_sock": 700,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:58"
+        },
+        {
+          "id": "helms_c54",
+          "label": "Max Cold Res & Cold Res",
+          "rolls": [
+            {
+              "stat": "Max Cold Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 36,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Cold Resist",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 54,
+          "cube_value": 975,
+          "cube_value_sock": 963,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:54"
+        },
+        {
+          "id": "helms_c53",
+          "label": "Max Fire Res & Fire Res",
+          "rolls": [
+            {
+              "stat": "Max Fire Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 32,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Fire Resist",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 53,
+          "cube_value": 962,
+          "cube_value_sock": 944,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:53"
+        },
+        {
+          "id": "helms_c43",
+          "label": "Max Life %",
+          "rolls": [
+            {
+              "stat": "Maximum Life",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 14,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 43,
+          "cube_value": 820,
+          "cube_value_sock": 730,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:43"
+        },
+        {
+          "id": "helms_c55",
+          "label": "Max Light Res & Light Res",
+          "rolls": [
+            {
+              "stat": "Max Lightning Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 34,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Lightning Resist",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 55,
+          "cube_value": 987,
+          "cube_value_sock": 982,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:55"
+        },
+        {
+          "id": "helms_c56",
+          "label": "Max Poison Res & Poison Res",
+          "rolls": [
+            {
+              "stat": "Max Poison Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 40,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Poison Resist",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 56,
+          "cube_value": 1000,
+          "cube_value_sock": 1000,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:56"
+        },
+        {
+          "id": "helms_c52",
+          "label": "Phys DR %",
+          "rolls": [
+            {
+              "stat": "Phys Damage Taken Reduced",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 4,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 52,
+          "cube_value": 950,
+          "cube_value_sock": 925,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:52"
+        },
+        {
+          "id": "helms_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 30,
+              "max": 35,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 710,
+          "cube_value_sock": 565,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "helms_c48",
+          "label": "Repairs Durability & Enhanced Defense",
+          "rolls": [
+            {
+              "stat": "Repairs 1 Durability / 4s",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 179,
+              "raw_scale": 1,
+              "raw_fixed": 25
+            },
+            {
+              "stat": "Enhanced Defense",
+              "min": 50,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 5,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 48,
+          "cube_value": 760,
+          "cube_value_sock": 640,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:48"
+        },
+        {
+          "id": "helms_c34",
+          "label": "Replenish Life",
+          "rolls": [
+            {
+              "stat": "Replenish Life",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 873,
+              "unit": "",
+              "prop_id": 53,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 34,
+          "cube_value": 560,
+          "cube_value_sock": 340,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:34"
+        },
+        {
+          "id": "helms_sockets",
+          "label": "Sockets",
+          "rolls": [
+            {
+              "stat": "Sockets",
+              "min": 1,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 6,
+              "unit": "",
+              "prop_id": 133,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 32,
+          "cube_value": 500,
+          "cube_value_sock": 0,
+          "cube_value_white": 1000,
+          "is_sockets": true,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:32"
+        },
+        {
+          "id": "helms_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 250,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "shields",
+      "display_name": "Shields",
+      "item_categories": [
+        "shield",
+        "auric_shield",
+        "shrunken_head"
+      ],
+      "item_type_ids": [
+        2,
+        51,
+        69,
+        70
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "shields_c50",
+          "label": "+1 All Skills",
+          "rolls": [
+            {
+              "stat": "All Skills",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 15,
+              "unit": "",
+              "prop_id": 104,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 50,
+          "cube_value": 925,
+          "cube_value_sock": 888,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:50"
+        },
+        {
+          "id": "shields_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 20,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 937,
+          "cube_value_sock": 907,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "shields_c45",
+          "label": "Cannot Be Frozen",
+          "rolls": [
+            {
+              "stat": "Cannot Be Frozen",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 115,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 45,
+          "cube_value": 840,
+          "cube_value_sock": 760,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:45"
+        },
+        {
+          "id": "shields_c73",
+          "label": "Chance to Block & FBR",
+          "rolls": [
+            {
+              "stat": "Increased Chance of Blocking",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 16,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Faster Block Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 82,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 73,
+          "cube_value": 800,
+          "cube_value_sock": 700,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:73"
+        },
+        {
+          "id": "shields_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 35,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 650,
+          "cube_value_sock": 475,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "shields_c62",
+          "label": "Curse Duration Red.",
+          "rolls": [
+            {
+              "stat": "Curse Duration Reduction",
+              "min": 15,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 411,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 62,
+          "cube_value": 912,
+          "cube_value_sock": 869,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:62"
+        },
+        {
+          "id": "shields_c64",
+          "label": "FBR",
+          "rolls": [
+            {
+              "stat": "Faster Block Rate",
+              "min": 20,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 83,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 64,
+          "cube_value": 530,
+          "cube_value_sock": 295,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:64"
+        },
+        {
+          "id": "shields_c42",
+          "label": "FCR",
+          "rolls": [
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 85,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 42,
+          "cube_value": 900,
+          "cube_value_sock": 850,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:42"
+        },
+        {
+          "id": "shields_c35",
+          "label": "FHR",
+          "rolls": [
+            {
+              "stat": "Faster Hit Recovery",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 79,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 35,
+          "cube_value": 590,
+          "cube_value_sock": 385,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:35"
+        },
+        {
+          "id": "shields_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 35,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 620,
+          "cube_value_sock": 430,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "shields_c61",
+          "label": "Life",
+          "rolls": [
+            {
+              "stat": "Life",
+              "min": 30,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "",
+              "prop_id": 13,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 61,
+          "cube_value": 740,
+          "cube_value_sock": 610,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:61"
+        },
+        {
+          "id": "shields_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 35,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 680,
+          "cube_value_sock": 520,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "shields_c47",
+          "label": "Magic DR (Flat)",
+          "rolls": [
+            {
+              "stat": "Magic Damage Reduced",
+              "min": 6,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 53,
+              "unit": "",
+              "prop_id": 6,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 47,
+          "cube_value": 880,
+          "cube_value_sock": 820,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:47"
+        },
+        {
+          "id": "shields_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 560,
+          "cube_value_sock": 340,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "shields_c54",
+          "label": "Max Cold Res & Cold Res",
+          "rolls": [
+            {
+              "stat": "Max Cold Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 36,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Cold Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 54,
+          "cube_value": 975,
+          "cube_value_sock": 963,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:54"
+        },
+        {
+          "id": "shields_c53",
+          "label": "Max Fire Res & Fire Res",
+          "rolls": [
+            {
+              "stat": "Max Fire Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 32,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Fire Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 53,
+          "cube_value": 962,
+          "cube_value_sock": 944,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:53"
+        },
+        {
+          "id": "shields_c43",
+          "label": "Max Life %",
+          "rolls": [
+            {
+              "stat": "Maximum Life",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 14,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 43,
+          "cube_value": 780,
+          "cube_value_sock": 670,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:43"
+        },
+        {
+          "id": "shields_c55",
+          "label": "Max Light Res & Light Res",
+          "rolls": [
+            {
+              "stat": "Max Lightning Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 34,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Lightning Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 55,
+          "cube_value": 987,
+          "cube_value_sock": 982,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:55"
+        },
+        {
+          "id": "shields_c56",
+          "label": "Max Poison Res & Poison Res",
+          "rolls": [
+            {
+              "stat": "Max Poison Resist",
+              "min": 4,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 40,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Poison Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 56,
+          "cube_value": 1000,
+          "cube_value_sock": 1000,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:56"
+        },
+        {
+          "id": "shields_c52",
+          "label": "Phys DR %",
+          "rolls": [
+            {
+              "stat": "Phys Damage Taken Reduced",
+              "min": 6,
+              "max": 8,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 4,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 52,
+          "cube_value": 950,
+          "cube_value_sock": 925,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:52"
+        },
+        {
+          "id": "shields_c46",
+          "label": "Phys DR (Flat)",
+          "rolls": [
+            {
+              "stat": "Physical Damage Reduced",
+              "min": 6,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 53,
+              "unit": "",
+              "prop_id": 3,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 46,
+          "cube_value": 860,
+          "cube_value_sock": 790,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:46"
+        },
+        {
+          "id": "shields_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 35,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 710,
+          "cube_value_sock": 565,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "shields_c48",
+          "label": "Repairs Durability & Enhanced Defense",
+          "rolls": [
+            {
+              "stat": "Repairs 1 Durability / 4s",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 179,
+              "raw_scale": 1,
+              "raw_fixed": 25
+            },
+            {
+              "stat": "Enhanced Defense",
+              "min": 50,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 5,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 48,
+          "cube_value": 820,
+          "cube_value_sock": 730,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:48"
+        },
+        {
+          "id": "shields_c41",
+          "label": "Thorns / clvl",
+          "rolls": [
+            {
+              "stat": "Attacker Takes Damage / clvl",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 511,
+              "unit": "",
+              "prop_id": 165,
+              "raw_scale": 8,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 41,
+          "cube_value": 760,
+          "cube_value_sock": 640,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:41"
+        },
+        {
+          "id": "shields_sockets",
+          "label": "Sockets",
+          "rolls": [
+            {
+              "stat": "Sockets",
+              "min": 1,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 6,
+              "unit": "",
+              "prop_id": 133,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 32,
+          "cube_value": 500,
+          "cube_value_sock": 0,
+          "cube_value_white": 1000,
+          "is_sockets": true,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:32"
+        },
+        {
+          "id": "shields_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 250,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "gloves",
+      "display_name": "Gloves",
+      "item_categories": [
+        "gloves"
+      ],
+      "item_type_ids": [
+        16
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "gloves_c66",
+          "label": "-Target Defense",
+          "rolls": [
+            {
+              "stat": "Target Defense",
+              "min": 15,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 93,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 66,
+          "cube_value": 963,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:66"
+        },
+        {
+          "id": "gloves_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 5,
+              "max": 8,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 925,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "gloves_c65",
+          "label": "All Stats",
+          "rolls": [
+            {
+              "stat": "All Attributes",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 252,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 65,
+          "cube_value": 850,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:65"
+        },
+        {
+          "id": "gloves_c3",
+          "label": "Attack Rating",
+          "rolls": [
+            {
+              "stat": "Attack Rating",
+              "min": 100,
+              "max": 150,
+              "unlocked_min": 1,
+              "unlocked_max": 1023,
+              "unit": "",
+              "prop_id": 15,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 3,
+          "cube_value": 640,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:3"
+        },
+        {
+          "id": "gloves_c67",
+          "label": "Chance to Block",
+          "rolls": [
+            {
+              "stat": "Increased Chance of Blocking",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 16,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 67,
+          "cube_value": 982,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:67"
+        },
+        {
+          "id": "gloves_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 475,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "gloves_c19",
+          "label": "Deadly Strike",
+          "rolls": [
+            {
+              "stat": "Deadly Strike",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 113,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 19,
+          "cube_value": 869,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:19"
+        },
+        {
+          "id": "gloves_c2",
+          "label": "Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Enhanced Damage",
+              "min": 30,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 2,
+          "cube_value": 1000,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:2"
+        },
+        {
+          "id": "gloves_c33",
+          "label": "Enhanced Defense",
+          "rolls": [
+            {
+              "stat": "Enhanced Defense",
+              "min": 50,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 5,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 33,
+          "cube_value": 295,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:33"
+        },
+        {
+          "id": "gloves_c64",
+          "label": "FBR",
+          "rolls": [
+            {
+              "stat": "Faster Block Rate",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 82,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 64,
+          "cube_value": 730,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:64"
+        },
+        {
+          "id": "gloves_c42",
+          "label": "FCR",
+          "rolls": [
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 85,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 42,
+          "cube_value": 907,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:42"
+        },
+        {
+          "id": "gloves_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 430,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "gloves_c60",
+          "label": "Gold Find",
+          "rolls": [
+            {
+              "stat": "Gold Find",
+              "min": 50,
+              "max": 100,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 58,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 60,
+          "cube_value": 385,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:60"
+        },
+        {
+          "id": "gloves_c92",
+          "label": "Half Freeze Duration",
+          "rolls": [
+            {
+              "stat": "Half Freeze Duration",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 95,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 92,
+          "cube_value": 760,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:92"
+        },
+        {
+          "id": "gloves_c20",
+          "label": "IAS",
+          "rolls": [
+            {
+              "stat": "Increased Attack Speed",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 55,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 20,
+          "cube_value": 944,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:20"
+        },
+        {
+          "id": "gloves_c61",
+          "label": "Life",
+          "rolls": [
+            {
+              "stat": "Life",
+              "min": 20,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "",
+              "prop_id": 13,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 61,
+          "cube_value": 670,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:61"
+        },
+        {
+          "id": "gloves_c57",
+          "label": "Life Leech",
+          "rolls": [
+            {
+              "stat": "Life Stolen per Hit",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 66,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 57,
+          "cube_value": 790,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:57"
+        },
+        {
+          "id": "gloves_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 520,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "gloves_c9",
+          "label": "MAEK",
+          "rolls": [
+            {
+              "stat": "Mana after Kill",
+              "min": 3,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 110,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 9,
+          "cube_value": 888,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:9"
+        },
+        {
+          "id": "gloves_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 10,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 340,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "gloves_c58",
+          "label": "Mana Leech",
+          "rolls": [
+            {
+              "stat": "Mana Stolen per Hit",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 65,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 58,
+          "cube_value": 820,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:58"
+        },
+        {
+          "id": "gloves_c40",
+          "label": "Mana Regen",
+          "rolls": [
+            {
+              "stat": "Regenerate Mana",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 235,
+              "unit": "%",
+              "prop_id": 62,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 40,
+          "cube_value": 610,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:40"
+        },
+        {
+          "id": "gloves_c63",
+          "label": "Pierce",
+          "rolls": [
+            {
+              "stat": "Piercing Attack",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 118,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 63,
+          "cube_value": 700,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:63"
+        },
+        {
+          "id": "gloves_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 565,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "gloves_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 0,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "boots",
+      "display_name": "Boots",
+      "item_categories": [
+        "boots"
+      ],
+      "item_type_ids": [
+        15
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "boots_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 5,
+              "max": 8,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 730,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "boots_c67",
+          "label": "Chance to Block",
+          "rolls": [
+            {
+              "stat": "Increased Chance of Blocking",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 16,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 67,
+          "cube_value": 888,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:67"
+        },
+        {
+          "id": "boots_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 475,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "boots_c49",
+          "label": "Curse Resistance",
+          "rolls": [
+            {
+              "stat": "Curse Resistance",
+              "min": 20,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 331,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 49,
+          "cube_value": 907,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:49"
+        },
+        {
+          "id": "boots_c33",
+          "label": "Enhanced Defense",
+          "rolls": [
+            {
+              "stat": "Enhanced Defense",
+              "min": 50,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 5,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 33,
+          "cube_value": 295,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:33"
+        },
+        {
+          "id": "boots_c64",
+          "label": "FBR",
+          "rolls": [
+            {
+              "stat": "Faster Block Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 83,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 64,
+          "cube_value": 640,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:64"
+        },
+        {
+          "id": "boots_c35",
+          "label": "FHR",
+          "rolls": [
+            {
+              "stat": "Faster Hit Recovery",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 79,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 35,
+          "cube_value": 850,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:35"
+        },
+        {
+          "id": "boots_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 430,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "boots_c44",
+          "label": "FRW",
+          "rolls": [
+            {
+              "stat": "Faster Run/Walk",
+              "min": 15,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 76,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 44,
+          "cube_value": 869,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:44"
+        },
+        {
+          "id": "boots_c60",
+          "label": "Gold Find",
+          "rolls": [
+            {
+              "stat": "Gold Find",
+              "min": 50,
+              "max": 100,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 58,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 60,
+          "cube_value": 385,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:60"
+        },
+        {
+          "id": "boots_c92",
+          "label": "Half Freeze Duration",
+          "rolls": [
+            {
+              "stat": "Half Freeze Duration",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 95,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 92,
+          "cube_value": 760,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:92"
+        },
+        {
+          "id": "boots_c8",
+          "label": "LAEK",
+          "rolls": [
+            {
+              "stat": "Life after Kill",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 254,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 8,
+          "cube_value": 790,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:8"
+        },
+        {
+          "id": "boots_c61",
+          "label": "Life",
+          "rolls": [
+            {
+              "stat": "Life",
+              "min": 20,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "",
+              "prop_id": 13,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 61,
+          "cube_value": 670,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:61"
+        },
+        {
+          "id": "boots_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 520,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "boots_c9",
+          "label": "MAEK",
+          "rolls": [
+            {
+              "stat": "Mana after Kill",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 110,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 9,
+          "cube_value": 820,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:9"
+        },
+        {
+          "id": "boots_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 10,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 340,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "boots_c40",
+          "label": "Mana Regen",
+          "rolls": [
+            {
+              "stat": "Regenerate Mana",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 235,
+              "unit": "%",
+              "prop_id": 62,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 40,
+          "cube_value": 610,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:40"
+        },
+        {
+          "id": "boots_c54",
+          "label": "Max Cold Res & Cold Res",
+          "rolls": [
+            {
+              "stat": "Max Cold Resist",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 36,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Cold Resist",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 54,
+          "cube_value": 963,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:54"
+        },
+        {
+          "id": "boots_c53",
+          "label": "Max Fire Res & Fire Res",
+          "rolls": [
+            {
+              "stat": "Max Fire Resist",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 32,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Fire Resist",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 53,
+          "cube_value": 944,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:53"
+        },
+        {
+          "id": "boots_c55",
+          "label": "Max Light Res & Light Res",
+          "rolls": [
+            {
+              "stat": "Max Lightning Resist",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 34,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Lightning Resist",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 55,
+          "cube_value": 982,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:55"
+        },
+        {
+          "id": "boots_c56",
+          "label": "Max Poison Res & Poison Res",
+          "rolls": [
+            {
+              "stat": "Max Poison Resist",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 40,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Poison Resist",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 56,
+          "cube_value": 1000,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:56"
+        },
+        {
+          "id": "boots_c52",
+          "label": "Phys DR %",
+          "rolls": [
+            {
+              "stat": "Phys Damage Taken Reduced",
+              "min": 3,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 4,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 52,
+          "cube_value": 925,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:52"
+        },
+        {
+          "id": "boots_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 565,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "boots_c48",
+          "label": "Repairs Durability & Enhanced Defense",
+          "rolls": [
+            {
+              "stat": "Repairs 1 Durability / 4s",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 179,
+              "raw_scale": 1,
+              "raw_fixed": 25
+            },
+            {
+              "stat": "Enhanced Defense",
+              "min": 50,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 923,
+              "unit": "%",
+              "prop_id": 5,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 48,
+          "cube_value": 700,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:48"
+        },
+        {
+          "id": "boots_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 0,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "belts",
+      "display_name": "Belts",
+      "item_categories": [
+        "belt"
+      ],
+      "item_type_ids": [
+        19,
+        200
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "belts_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 5,
+              "max": 8,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 888,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "belts_c65",
+          "label": "All Stats",
+          "rolls": [
+            {
+              "stat": "All Attributes",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 252,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 65,
+          "cube_value": 670,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:65"
+        },
+        {
+          "id": "belts_c3",
+          "label": "Attack Rating",
+          "rolls": [
+            {
+              "stat": "Attack Rating",
+              "min": 100,
+              "max": 150,
+              "unlocked_min": 1,
+              "unlocked_max": 1023,
+              "unit": "",
+              "prop_id": 15,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 3,
+          "cube_value": 730,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:3"
+        },
+        {
+          "id": "belts_c67",
+          "label": "Chance to Block",
+          "rolls": [
+            {
+              "stat": "Increased Chance of Blocking",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 16,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 67,
+          "cube_value": 963,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:67"
+        },
+        {
+          "id": "belts_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 520,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "belts_c49",
+          "label": "Curse Resistance",
+          "rolls": [
+            {
+              "stat": "Curse Resistance",
+              "min": 20,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 331,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 49,
+          "cube_value": 907,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:49"
+        },
+        {
+          "id": "belts_c69",
+          "label": "Dexterity",
+          "rolls": [
+            {
+              "stat": "Dexterity",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 8,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 69,
+          "cube_value": 340,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:69"
+        },
+        {
+          "id": "belts_c71",
+          "label": "Energy",
+          "rolls": [
+            {
+              "stat": "Energy",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 10,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 71,
+          "cube_value": 430,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:71"
+        },
+        {
+          "id": "belts_c42",
+          "label": "FCR",
+          "rolls": [
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 85,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 42,
+          "cube_value": 944,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:42"
+        },
+        {
+          "id": "belts_c35",
+          "label": "FHR",
+          "rolls": [
+            {
+              "stat": "Faster Hit Recovery",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 79,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 35,
+          "cube_value": 850,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:35"
+        },
+        {
+          "id": "belts_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 475,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "belts_c44",
+          "label": "FRW",
+          "rolls": [
+            {
+              "stat": "Faster Run/Walk",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 76,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 44,
+          "cube_value": 869,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:44"
+        },
+        {
+          "id": "belts_c60",
+          "label": "Gold Find",
+          "rolls": [
+            {
+              "stat": "Gold Find",
+              "min": 60,
+              "max": 100,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 58,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 60,
+          "cube_value": 820,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:60"
+        },
+        {
+          "id": "belts_c92",
+          "label": "Half Freeze Duration",
+          "rolls": [
+            {
+              "stat": "Half Freeze Duration",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 95,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 92,
+          "cube_value": 760,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:92"
+        },
+        {
+          "id": "belts_c20",
+          "label": "IAS",
+          "rolls": [
+            {
+              "stat": "Increased Attack Speed",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 55,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 20,
+          "cube_value": 982,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:20"
+        },
+        {
+          "id": "belts_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 565,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "belts_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 790,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "belts_c72",
+          "label": "Max All Res",
+          "rolls": [
+            {
+              "stat": "Max All Resistances",
+              "min": 2,
+              "max": 2,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 42,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 72,
+          "cube_value": 1000,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:72"
+        },
+        {
+          "id": "belts_c52",
+          "label": "Phys DR %",
+          "rolls": [
+            {
+              "stat": "Phys Damage Taken Reduced",
+              "min": 3,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 4,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 52,
+          "cube_value": 925,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:52"
+        },
+        {
+          "id": "belts_c63",
+          "label": "Pierce",
+          "rolls": [
+            {
+              "stat": "Piercing Attack",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 118,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 63,
+          "cube_value": 700,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:63"
+        },
+        {
+          "id": "belts_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 610,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "belts_c68",
+          "label": "Strength",
+          "rolls": [
+            {
+              "stat": "Strength",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 7,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 68,
+          "cube_value": 295,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:68"
+        },
+        {
+          "id": "belts_c41",
+          "label": "Thorns / clvl",
+          "rolls": [
+            {
+              "stat": "Attacker Takes Damage / clvl",
+              "min": 2,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 511,
+              "unit": "",
+              "prop_id": 165,
+              "raw_scale": 8,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 41,
+          "cube_value": 640,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:41"
+        },
+        {
+          "id": "belts_c70",
+          "label": "Vitality",
+          "rolls": [
+            {
+              "stat": "Vitality",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 9,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 70,
+          "cube_value": 385,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:70"
+        },
+        {
+          "id": "belts_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 0,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "quivers",
+      "display_name": "Quivers",
+      "item_categories": [
+        "arrow_quiver",
+        "bolt_quiver"
+      ],
+      "item_type_ids": [
+        5,
+        6,
+        89,
+        90
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "quivers_c50",
+          "label": "+1 All Skills",
+          "rolls": [
+            {
+              "stat": "All Skills",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 15,
+              "unit": "",
+              "prop_id": 104,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 50,
+          "cube_value": 1000,
+          "cube_value_sock": 1000,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:50"
+        },
+        {
+          "id": "quivers_c14",
+          "label": "-Enemy Cold Res",
+          "rolls": [
+            {
+              "stat": "Enemy Cold Res",
+              "min": 5,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 255,
+              "unit": "%",
+              "prop_id": 234,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 14,
+          "cube_value": 840,
+          "cube_value_sock": 760,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:14"
+        },
+        {
+          "id": "quivers_c12",
+          "label": "-Enemy Fire Res",
+          "rolls": [
+            {
+              "stat": "Enemy Fire Res",
+              "min": 5,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 255,
+              "unit": "%",
+              "prop_id": 232,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 12,
+          "cube_value": 820,
+          "cube_value_sock": 730,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:12"
+        },
+        {
+          "id": "quivers_c66",
+          "label": "-Target Defense",
+          "rolls": [
+            {
+              "stat": "Target Defense",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 93,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 66,
+          "cube_value": 780,
+          "cube_value_sock": 670,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:66"
+        },
+        {
+          "id": "quivers_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 5,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 925,
+          "cube_value_sock": 888,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "quivers_c3",
+          "label": "Attack Rating",
+          "rolls": [
+            {
+              "stat": "Attack Rating",
+              "min": 50,
+              "max": 100,
+              "unlocked_min": 1,
+              "unlocked_max": 1023,
+              "unit": "",
+              "prop_id": 15,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 3,
+          "cube_value": 760,
+          "cube_value_sock": 640,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:3"
+        },
+        {
+          "id": "quivers_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 680,
+          "cube_value_sock": 520,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "quivers_c62",
+          "label": "Curse Duration Red.",
+          "rolls": [
+            {
+              "stat": "Curse Duration Reduction",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 411,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 62,
+          "cube_value": 937,
+          "cube_value_sock": 907,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:62"
+        },
+        {
+          "id": "quivers_c2",
+          "label": "Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Enhanced Damage",
+              "min": 30,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 2,
+          "cube_value": 962,
+          "cube_value_sock": 944,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:2"
+        },
+        {
+          "id": "quivers_c35",
+          "label": "FHR",
+          "rolls": [
+            {
+              "stat": "Faster Hit Recovery",
+              "min": 20,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 80,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 35,
+          "cube_value": 530,
+          "cube_value_sock": 295,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:35"
+        },
+        {
+          "id": "quivers_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 650,
+          "cube_value_sock": 475,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "quivers_c44",
+          "label": "FRW",
+          "rolls": [
+            {
+              "stat": "Faster Run/Walk",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 76,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 44,
+          "cube_value": 900,
+          "cube_value_sock": 850,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:44"
+        },
+        {
+          "id": "quivers_c60",
+          "label": "Gold Find",
+          "rolls": [
+            {
+              "stat": "Gold Find",
+              "min": 50,
+              "max": 100,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 58,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 60,
+          "cube_value": 620,
+          "cube_value_sock": 430,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:60"
+        },
+        {
+          "id": "quivers_c20",
+          "label": "IAS",
+          "rolls": [
+            {
+              "stat": "Increased Attack Speed",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 55,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 20,
+          "cube_value": 987,
+          "cube_value_sock": 982,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:20"
+        },
+        {
+          "id": "quivers_c76",
+          "label": "Ignore Target Def",
+          "rolls": [
+            {
+              "stat": "Ignore Target's Defense",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 92,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 76,
+          "cube_value": 975,
+          "cube_value_sock": 963,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:76"
+        },
+        {
+          "id": "quivers_c61",
+          "label": "Life",
+          "rolls": [
+            {
+              "stat": "Life",
+              "min": 30,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "",
+              "prop_id": 13,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 61,
+          "cube_value": 560,
+          "cube_value_sock": 340,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:61"
+        },
+        {
+          "id": "quivers_c57",
+          "label": "Life Leech",
+          "rolls": [
+            {
+              "stat": "Life Stolen per Hit",
+              "min": 2,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 66,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 57,
+          "cube_value": 860,
+          "cube_value_sock": 790,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:57"
+        },
+        {
+          "id": "quivers_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 710,
+          "cube_value_sock": 565,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "quivers_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 10,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 590,
+          "cube_value_sock": 385,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "quivers_c58",
+          "label": "Mana Leech",
+          "rolls": [
+            {
+              "stat": "Mana Stolen per Hit",
+              "min": 2,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 65,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 58,
+          "cube_value": 880,
+          "cube_value_sock": 820,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:58"
+        },
+        {
+          "id": "quivers_c75",
+          "label": "Max Damage",
+          "rolls": [
+            {
+              "stat": "Max Damage",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 255,
+              "unit": "",
+              "prop_id": 28,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 75,
+          "cube_value": 950,
+          "cube_value_sock": 925,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:75"
+        },
+        {
+          "id": "quivers_c74",
+          "label": "Min Damage",
+          "rolls": [
+            {
+              "stat": "Min Damage",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 255,
+              "unit": "",
+              "prop_id": 27,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 74,
+          "cube_value": 912,
+          "cube_value_sock": 869,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:74"
+        },
+        {
+          "id": "quivers_c63",
+          "label": "Pierce",
+          "rolls": [
+            {
+              "stat": "Piercing Attack",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 118,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 63,
+          "cube_value": 800,
+          "cube_value_sock": 700,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:63"
+        },
+        {
+          "id": "quivers_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 740,
+          "cube_value_sock": 610,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "quivers_sockets",
+          "label": "Sockets",
+          "rolls": [
+            {
+              "stat": "Sockets",
+              "min": 1,
+              "max": 2,
+              "unlocked_min": 1,
+              "unlocked_max": 6,
+              "unit": "",
+              "prop_id": 133,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 32,
+          "cube_value": 500,
+          "cube_value_sock": 0,
+          "cube_value_white": 1000,
+          "is_sockets": true,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:32"
+        },
+        {
+          "id": "quivers_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 250,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "rings",
+      "display_name": "Rings",
+      "item_categories": [
+        "ring"
+      ],
+      "item_type_ids": [
+        10
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "rings_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 982,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "rings_c65",
+          "label": "All Stats",
+          "rolls": [
+            {
+              "stat": "All Attributes",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 252,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 65,
+          "cube_value": 1000,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:65"
+        },
+        {
+          "id": "rings_c3",
+          "label": "Attack Rating",
+          "rolls": [
+            {
+              "stat": "Attack Rating",
+              "min": 100,
+              "max": 150,
+              "unlocked_min": 1,
+              "unlocked_max": 1023,
+              "unit": "",
+              "prop_id": 15,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 3,
+          "cube_value": 850,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:3"
+        },
+        {
+          "id": "rings_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 520,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "rings_c49",
+          "label": "Curse Resistance",
+          "rolls": [
+            {
+              "stat": "Curse Resistance",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 331,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 49,
+          "cube_value": 907,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:49"
+        },
+        {
+          "id": "rings_c69",
+          "label": "Dexterity",
+          "rolls": [
+            {
+              "stat": "Dexterity",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 8,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 69,
+          "cube_value": 340,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:69"
+        },
+        {
+          "id": "rings_c71",
+          "label": "Energy",
+          "rolls": [
+            {
+              "stat": "Energy",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 10,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 71,
+          "cube_value": 430,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:71"
+        },
+        {
+          "id": "rings_c42",
+          "label": "FCR",
+          "rolls": [
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 85,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 42,
+          "cube_value": 963,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:42"
+        },
+        {
+          "id": "rings_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 475,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "rings_c44",
+          "label": "FRW",
+          "rolls": [
+            {
+              "stat": "Faster Run/Walk",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 76,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 44,
+          "cube_value": 869,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:44"
+        },
+        {
+          "id": "rings_c60",
+          "label": "Gold Find",
+          "rolls": [
+            {
+              "stat": "Gold Find",
+              "min": 40,
+              "max": 80,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 58,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 60,
+          "cube_value": 700,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:60"
+        },
+        {
+          "id": "rings_c8",
+          "label": "LAEK",
+          "rolls": [
+            {
+              "stat": "Life after Kill",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 254,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 8,
+          "cube_value": 790,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:8"
+        },
+        {
+          "id": "rings_c61",
+          "label": "Life",
+          "rolls": [
+            {
+              "stat": "Life",
+              "min": 30,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "",
+              "prop_id": 13,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 61,
+          "cube_value": 640,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:61"
+        },
+        {
+          "id": "rings_c57",
+          "label": "Life Leech",
+          "rolls": [
+            {
+              "stat": "Life Stolen per Hit",
+              "min": 3,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 66,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 57,
+          "cube_value": 925,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:57"
+        },
+        {
+          "id": "rings_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 565,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "rings_c9",
+          "label": "MAEK",
+          "rolls": [
+            {
+              "stat": "Mana after Kill",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 110,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 9,
+          "cube_value": 820,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:9"
+        },
+        {
+          "id": "rings_c47",
+          "label": "Magic DR (Flat)",
+          "rolls": [
+            {
+              "stat": "Magic Damage Reduced",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 53,
+              "unit": "",
+              "prop_id": 6,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 47,
+          "cube_value": 760,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:47"
+        },
+        {
+          "id": "rings_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 670,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "rings_c58",
+          "label": "Mana Leech",
+          "rolls": [
+            {
+              "stat": "Mana Stolen per Hit",
+              "min": 3,
+              "max": 4,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 65,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 58,
+          "cube_value": 944,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:58"
+        },
+        {
+          "id": "rings_c52",
+          "label": "Phys DR %",
+          "rolls": [
+            {
+              "stat": "Phys Damage Taken Reduced",
+              "min": 3,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 4,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 52,
+          "cube_value": 888,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:52"
+        },
+        {
+          "id": "rings_c46",
+          "label": "Phys DR (Flat)",
+          "rolls": [
+            {
+              "stat": "Physical Damage Reduced",
+              "min": 4,
+              "max": 6,
+              "unlocked_min": 1,
+              "unlocked_max": 53,
+              "unit": "",
+              "prop_id": 3,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 46,
+          "cube_value": 730,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:46"
+        },
+        {
+          "id": "rings_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 610,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "rings_c68",
+          "label": "Strength",
+          "rolls": [
+            {
+              "stat": "Strength",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 7,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 68,
+          "cube_value": 295,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:68"
+        },
+        {
+          "id": "rings_c70",
+          "label": "Vitality",
+          "rolls": [
+            {
+              "stat": "Vitality",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 9,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 70,
+          "cube_value": 385,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:70"
+        },
+        {
+          "id": "rings_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 0,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "amulets",
+      "display_name": "Amulets",
+      "item_categories": [
+        "amulet"
+      ],
+      "item_type_ids": [
+        12,
+        201
+      ],
+      "require_unique": false,
+      "outcomes": [
+        {
+          "id": "amulets_c50",
+          "label": "+1 All Skills",
+          "rolls": [
+            {
+              "stat": "All Skills",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 15,
+              "unit": "",
+              "prop_id": 104,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 50,
+          "cube_value": 907,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:50"
+        },
+        {
+          "id": "amulets_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 7,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 982,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "amulets_c65",
+          "label": "All Stats",
+          "rolls": [
+            {
+              "stat": "All Attributes",
+              "min": 6,
+              "max": 8,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 252,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 65,
+          "cube_value": 640,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:65"
+        },
+        {
+          "id": "amulets_c45",
+          "label": "Cannot Be Frozen",
+          "rolls": [
+            {
+              "stat": "Cannot Be Frozen",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 1,
+              "unit": "",
+              "prop_id": 115,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 45,
+          "cube_value": 1000,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:45"
+        },
+        {
+          "id": "amulets_c67",
+          "label": "Chance to Block",
+          "rolls": [
+            {
+              "stat": "Increased Chance of Blocking",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 16,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 67,
+          "cube_value": 760,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:67"
+        },
+        {
+          "id": "amulets_c37",
+          "label": "Cold Res",
+          "rolls": [
+            {
+              "stat": "Cold Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 35,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 37,
+          "cube_value": 520,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:37"
+        },
+        {
+          "id": "amulets_c62",
+          "label": "Curse Duration Red.",
+          "rolls": [
+            {
+              "stat": "Curse Duration Reduction",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 411,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 62,
+          "cube_value": 925,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:62"
+        },
+        {
+          "id": "amulets_c69",
+          "label": "Dexterity",
+          "rolls": [
+            {
+              "stat": "Dexterity",
+              "min": 6,
+              "max": 12,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 8,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 69,
+          "cube_value": 340,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:69"
+        },
+        {
+          "id": "amulets_c71",
+          "label": "Energy",
+          "rolls": [
+            {
+              "stat": "Energy",
+              "min": 6,
+              "max": 12,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 10,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 71,
+          "cube_value": 430,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:71"
+        },
+        {
+          "id": "amulets_c2",
+          "label": "Enhanced Damage",
+          "rolls": [
+            {
+              "stat": "Enhanced Damage",
+              "min": 30,
+              "max": 40,
+              "unlocked_min": 1,
+              "unlocked_max": 1647,
+              "unit": "%",
+              "prop_id": 29,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 2,
+          "cube_value": 888,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:2"
+        },
+        {
+          "id": "amulets_c42",
+          "label": "FCR",
+          "rolls": [
+            {
+              "stat": "Faster Cast Rate",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 85,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 42,
+          "cube_value": 963,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:42"
+        },
+        {
+          "id": "amulets_c35",
+          "label": "FHR",
+          "rolls": [
+            {
+              "stat": "Faster Hit Recovery",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 79,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 35,
+          "cube_value": 850,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:35"
+        },
+        {
+          "id": "amulets_c36",
+          "label": "Fire Res",
+          "rolls": [
+            {
+              "stat": "Fire Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 31,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 36,
+          "cube_value": 475,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:36"
+        },
+        {
+          "id": "amulets_c44",
+          "label": "FRW",
+          "rolls": [
+            {
+              "stat": "Faster Run/Walk",
+              "min": 10,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "%",
+              "prop_id": 76,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 44,
+          "cube_value": 869,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:44"
+        },
+        {
+          "id": "amulets_c60",
+          "label": "Gold Find",
+          "rolls": [
+            {
+              "stat": "Gold Find",
+              "min": 60,
+              "max": 100,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 58,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 60,
+          "cube_value": 700,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:60"
+        },
+        {
+          "id": "amulets_c8",
+          "label": "LAEK",
+          "rolls": [
+            {
+              "stat": "Life after Kill",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 254,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 8,
+          "cube_value": 790,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:8"
+        },
+        {
+          "id": "amulets_c38",
+          "label": "Light Res",
+          "rolls": [
+            {
+              "stat": "Lightning Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 33,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 38,
+          "cube_value": 565,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:38"
+        },
+        {
+          "id": "amulets_c9",
+          "label": "MAEK",
+          "rolls": [
+            {
+              "stat": "Mana after Kill",
+              "min": 2,
+              "max": 3,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "",
+              "prop_id": 110,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 9,
+          "cube_value": 820,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:9"
+        },
+        {
+          "id": "amulets_c7",
+          "label": "Magic Find",
+          "rolls": [
+            {
+              "stat": "Magic Find",
+              "min": 20,
+              "max": 30,
+              "unlocked_min": 1,
+              "unlocked_max": 411,
+              "unit": "%",
+              "prop_id": 59,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 7,
+          "cube_value": 670,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:7"
+        },
+        {
+          "id": "amulets_c72",
+          "label": "Max All Res",
+          "rolls": [
+            {
+              "stat": "Max All Resistances",
+              "min": 2,
+              "max": 2,
+              "unlocked_min": 1,
+              "unlocked_max": 21,
+              "unit": "%",
+              "prop_id": 42,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 72,
+          "cube_value": 944,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:72"
+        },
+        {
+          "id": "amulets_c63",
+          "label": "Pierce",
+          "rolls": [
+            {
+              "stat": "Piercing Attack",
+              "min": 10,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 127,
+              "unit": "%",
+              "prop_id": 118,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 63,
+          "cube_value": 730,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:63"
+        },
+        {
+          "id": "amulets_c39",
+          "label": "Poison Res",
+          "rolls": [
+            {
+              "stat": "Poison Resist",
+              "min": 15,
+              "max": 20,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "%",
+              "prop_id": 39,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 39,
+          "cube_value": 610,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:39"
+        },
+        {
+          "id": "amulets_c68",
+          "label": "Strength",
+          "rolls": [
+            {
+              "stat": "Strength",
+              "min": 6,
+              "max": 12,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 7,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 68,
+          "cube_value": 295,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:68"
+        },
+        {
+          "id": "amulets_c70",
+          "label": "Vitality",
+          "rolls": [
+            {
+              "stat": "Vitality",
+              "min": 6,
+              "max": 12,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 9,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 70,
+          "cube_value": 385,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:70"
+        },
+        {
+          "id": "amulets_brick",
+          "label": "Brick (Reroll to Rare)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 250,
+          "cube_value_sock": 0,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    },
+    {
+      "id": "annihilus",
+      "display_name": "Annihilus",
+      "item_categories": [
+        "annihilus"
+      ],
+      "item_type_ids": [
+        82
+      ],
+      "require_unique": true,
+      "outcomes": [
+        {
+          "id": "annihilus_c27",
+          "label": "+1 All Skills",
+          "rolls": [
+            {
+              "stat": "All Skills",
+              "min": 1,
+              "max": 1,
+              "unlocked_min": 1,
+              "unlocked_max": 15,
+              "unit": "",
+              "prop_id": 104,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 27,
+          "cube_value": 400,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:27"
+        },
+        {
+          "id": "annihilus_c51",
+          "label": "All Res",
+          "rolls": [
+            {
+              "stat": "All Resistances",
+              "min": 5,
+              "max": 10,
+              "unlocked_min": 1,
+              "unlocked_max": 205,
+              "unit": "",
+              "prop_id": 41,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 51,
+          "cube_value": 1000,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:51"
+        },
+        {
+          "id": "annihilus_c90",
+          "label": "Vitality & Energy",
+          "rolls": [
+            {
+              "stat": "Vitality",
+              "min": 20,
+              "max": 25,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 9,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            },
+            {
+              "stat": "Energy",
+              "min": 10,
+              "max": 15,
+              "unlocked_min": 1,
+              "unlocked_max": 155,
+              "unit": "",
+              "prop_id": 10,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 90,
+          "cube_value": 600,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:90"
+        },
+        {
+          "id": "annihilus_c89",
+          "label": "XP Gained",
+          "rolls": [
+            {
+              "stat": "Experience Gained",
+              "min": 3,
+              "max": 5,
+              "unlocked_min": 1,
+              "unlocked_max": 461,
+              "unit": "%",
+              "prop_id": 253,
+              "raw_scale": 1,
+              "raw_fixed": 0
+            }
+          ],
+          "corrupt_id": 89,
+          "cube_value": 800,
+          "cube_value_sock": 0,
+          "cube_value_white": 0,
+          "is_sockets": false,
+          "is_brick": false,
+          "mod_placeholder": "corrupt_id:89"
+        },
+        {
+          "id": "annihilus_brick",
+          "label": "Brick (Small Charm)",
+          "rolls": [],
+          "corrupt_id": -1,
+          "cube_value": 200,
+          "cube_value_sock": 0,
+          "cube_value_white": 500,
+          "is_sockets": false,
+          "is_brick": true,
+          "mod_placeholder": "brick"
+        }
+      ]
+    }
+  ]
+}

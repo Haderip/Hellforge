@@ -1,0 +1,2089 @@
+#include "overlay/Overlay.h"
+#include "core/Logger.h"
+#include "hooks/CorruptionHook.h"
+
+#include <imgui.h>
+#include <imgui_impl_opengl3.h>
+#include <imgui_impl_win32.h>
+
+#include <cctype>
+#include <cstdint>
+#include <iomanip>
+#include <random>
+#include <sstream>
+
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
+    HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+
+namespace pd2dev {
+
+namespace {
+
+std::string FormatHandleHex(const void* handle) {
+    std::ostringstream oss;
+    oss << "0x" << std::hex << std::uppercase << std::setw(8) << std::setfill('0')
+        << reinterpret_cast<std::uintptr_t>(handle);
+    return oss.str();
+}
+
+std::string FormatRollsSummary(const std::vector<CorruptionRoll>& rolls) {
+    if (rolls.empty()) {
+        return "None";
+    }
+
+    std::ostringstream oss;
+    for (std::size_t i = 0; i < rolls.size(); ++i) {
+        if (i > 0) {
+            oss << ", ";
+        }
+        const auto& r = rolls[i];
+        if (r.minVal == r.maxVal) {
+            oss << r.minVal << r.unit << ' ' << r.stat;
+        } else {
+            oss << r.minVal << '-' << r.maxVal << r.unit << ' ' << r.stat;
+        }
+    }
+    return oss.str();
+}
+
+bool ContainsCaseInsensitive(const std::string& haystack, const char* needle) {
+    if (!needle || needle[0] == '\0') {
+        return true;
+    }
+
+    std::string lowerHay;
+    lowerHay.reserve(haystack.size());
+    for (char c : haystack) {
+        lowerHay.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+    }
+
+    std::string lowerNeedle;
+    for (const char* p = needle; *p != '\0'; ++p) {
+        lowerNeedle.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(*p))));
+    }
+
+    return lowerHay.find(lowerNeedle) != std::string::npos;
+}
+
+} // namespace
+
+void Overlay::Configure(
+    const std::filesystem::path& corruptionConfigPath,
+    const CorruptionLoadResult& corruptionResult) {
+    m_corruptionConfigPath = corruptionConfigPath;
+
+    m_hasCorruptionCfg = corruptionResult.ok;
+    if (corruptionResult.ok) {
+        m_corruptionCfg = corruptionResult.data;
+        m_corruptionStatusMsg = "Loaded successfully.";
+    } else {
+        m_corruptionCfg = {};
+        m_corruptionStatusMsg = corruptionResult.error;
+    }
+
+    m_selectedPoolIndex = 0;
+    m_selectedOutcomeIndex = 0;
+    SyncSelectedOutcomeRolls();
+}
+
+void Overlay::ConfigureItemCreator(
+    const std::filesystem::path& itemCreatorConfigPath,
+    const ItemCreatorLoadResult& itemCreatorResult) {
+    m_itemCreatorConfigPath = itemCreatorConfigPath;
+    if (itemCreatorConfigPath.has_parent_path()) {
+        // configDir is parent of item_creator.json; gameDir is parent of configDir
+        const std::filesystem::path configDir = itemCreatorConfigPath.parent_path();
+        if (configDir.has_parent_path()) {
+            const std::filesystem::path gameDir = configDir.parent_path();
+            m_spriteLoader.SetGameDirectory(gameDir);
+            m_theme.SetAssetDirectory(gameDir / "assets");
+        }
+    }
+    m_hasItemCreatorCfg = itemCreatorResult.ok;
+    if (itemCreatorResult.ok) {
+        m_itemCreatorCfg = itemCreatorResult.data;
+        m_craftTypeNames = GetCraftTypeNames(m_itemCreatorCfg);
+        m_itemCreatorStatusMsg = "Loaded successfully.";
+    } else {
+        m_itemCreatorCfg = {};
+        m_craftTypeNames.clear();
+        m_itemCreatorStatusMsg = itemCreatorResult.error;
+    }
+
+    m_rollCategoryIdx = 0;
+    m_rollBaseIdx = 0;
+    m_rollRarityIdx = 3; // Magic
+    m_rollCraftTypeIdx = 0;
+    RebuildEligibleAffixes();
+}
+
+void Overlay::ConfigureItemSpawner(const ItemSpawnerLoadResult& itemSpawnerResult) {
+    m_hasSpawnerCfg = itemSpawnerResult.ok;
+    if (itemSpawnerResult.ok) {
+        m_spawnerCfg = itemSpawnerResult.data;
+        m_spawnerStatusMsg = "Loaded successfully.";
+    } else {
+        m_spawnerCfg = {};
+        m_spawnerStatusMsg = itemSpawnerResult.error;
+    }
+    m_spawnerGroupIdx = 0;
+    m_spawnerSubFilterIdx = 0;
+    m_spawnerSelectedIdx = 0;
+    SyncSpawnerModValues();
+}
+
+void Overlay::SyncSpawnerModValues() {
+    m_spawnerModValues.clear();
+    m_spawnerModValues2.clear();
+    if (!m_hasSpawnerCfg) {
+        return;
+    }
+    if (m_spawnerGroupIdx != 5 && m_spawnerGroupIdx != 6) {
+        return;
+    }
+    const auto& list = (m_spawnerGroupIdx == 5) ? m_spawnerCfg.uniques : m_spawnerCfg.sets;
+    if (list.empty()) {
+        return;
+    }
+    if (m_spawnerSelectedIdx < 0 || m_spawnerSelectedIdx >= static_cast<int>(list.size())) {
+        m_spawnerSelectedIdx = 0;
+    }
+    const auto& item = list[static_cast<std::size_t>(m_spawnerSelectedIdx)];
+    const bool useAlt = (m_spawnerFacetLevelUp && item.altFileIndex >= 0 && !item.altMods.empty());
+    const auto& activeMods = useAlt ? item.altMods : item.mods;
+    m_spawnerModValues.reserve(activeMods.size());
+    m_spawnerModValues2.reserve(activeMods.size());
+    for (const auto& m : activeMods) {
+        if (m.isCtc || m.isCharged) {
+            m_spawnerModValues.push_back(m.minVal);
+            m_spawnerModValues2.push_back(m.maxVal);
+        } else {
+            m_spawnerModValues.push_back(m.maxVal);
+            m_spawnerModValues2.push_back(0);
+        }
+    }
+}
+
+void Overlay::RebuildEligibleAffixes() {
+    m_eligiblePrefixes.clear();
+    m_eligibleSuffixes.clear();
+    if (!m_hasItemCreatorCfg || m_itemCreatorCfg.categories.empty()) {
+        return;
+    }
+    if (m_rollCategoryIdx < 0 || m_rollCategoryIdx >= static_cast<int>(m_itemCreatorCfg.categories.size())) {
+        m_rollCategoryIdx = 0;
+    }
+    const auto& cat = m_itemCreatorCfg.categories[static_cast<std::size_t>(m_rollCategoryIdx)];
+    if (cat.items.empty()) {
+        m_rollBaseIdx = 0;
+        return;
+    }
+    if (m_rollBaseIdx < 0 || m_rollBaseIdx >= static_cast<int>(cat.items.size())) {
+        m_rollBaseIdx = 0;
+    }
+    const auto& item = cat.items[static_cast<std::size_t>(m_rollBaseIdx)];
+    const bool forRareOrCrafted = (m_rollRarityIdx == 4 || m_rollRarityIdx == 5);
+
+    for (const auto& p : m_itemCreatorCfg.prefixes) {
+        if (IsAffixEligibleForItem(p, item, forRareOrCrafted)) {
+            m_eligiblePrefixes.push_back(&p);
+        }
+    }
+    for (const auto& s : m_itemCreatorCfg.suffixes) {
+        bool hasCtc = false;
+        for (const auto& m : s.mods) {
+            if (m.isCtc) {
+                hasCtc = true;
+                break;
+            }
+        }
+        if (hasCtc) {
+            continue;
+        }
+        if (IsAffixEligibleForItem(s, item, forRareOrCrafted)) {
+            m_eligibleSuffixes.push_back(&s);
+        }
+    }
+
+    auto syncSlots = [](std::array<AffixSlotSelection, 12>& slots, const std::vector<const AffixDef*>& list) {
+        for (auto& slot : slots) {
+            if (list.empty()) {
+                slot.listIndex = 0;
+                slot.modValues = {0, 0, 0};
+                slot.modValues2 = {0, 0, 0};
+                continue;
+            }
+            if (slot.listIndex < 0 || slot.listIndex >= static_cast<int>(list.size())) {
+                slot.listIndex = 0;
+            }
+            const auto* aff = list[static_cast<std::size_t>(slot.listIndex)];
+            for (std::size_t m = 0; m < 3; ++m) {
+                if (m < aff->mods.size()) {
+                    const auto& mod = aff->mods[m];
+                    if (mod.isCtc) {
+                        slot.modValues[m] = mod.minVal;  // % chance
+                        slot.modValues2[m] = mod.maxVal; // skill level
+                    } else if (mod.isCharged) {
+                        slot.modValues[m] = mod.minVal;
+                        slot.modValues2[m] = mod.maxVal;
+                    } else {
+                        slot.modValues[m] = mod.maxVal;
+                        slot.modValues2[m] = 0;
+                    }
+                } else {
+                    slot.modValues[m] = 0;
+                    slot.modValues2[m] = 0;
+                }
+            }
+        }
+    };
+    syncSlots(m_prefixSlots, m_eligiblePrefixes);
+    syncSlots(m_suffixSlots, m_eligibleSuffixes);
+
+    m_craftModValues = {0, 0, 0, 0, 0};
+    if (!m_craftTypeNames.empty()) {
+        if (m_rollCraftTypeIdx < 0 || m_rollCraftTypeIdx >= static_cast<int>(m_craftTypeNames.size())) {
+            m_rollCraftTypeIdx = 0;
+        }
+        const auto* rec = FindCraftRecipeForItem(
+            m_itemCreatorCfg,
+            m_craftTypeNames[static_cast<std::size_t>(m_rollCraftTypeIdx)],
+            item);
+        if (rec) {
+            for (std::size_t i = 0; i < rec->mods.size() && i < 5; ++i) {
+                m_craftModValues[i] = rec->mods[i].maxVal;
+            }
+        }
+    }
+}
+
+bool Overlay::InitImGuiForContext(HWND hwnd, HGLRC glCtx) {
+    IMGUI_CHECKVERSION();
+    m_imguiCtx = ImGui::CreateContext();
+    if (!m_imguiCtx) {
+        Logger::Instance().Error("ImGui::CreateContext() returned null.");
+        return false;
+    }
+    ImGui::SetCurrentContext(m_imguiCtx);
+
+    ImGuiIO& io = ImGui::GetIO();
+    io.IniFilename = nullptr;
+    io.LogFilename = nullptr;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+
+    m_theme.Init(io);
+
+    if (!ImGui_ImplWin32_InitForOpenGL(hwnd)) {
+        Logger::Instance().Error("ImGui_ImplWin32_InitForOpenGL() failed.");
+        ImGui::DestroyContext(m_imguiCtx);
+        m_imguiCtx = nullptr;
+        return false;
+    }
+
+    if (!ImGui_ImplOpenGL3_Init("#version 130")) {
+        Logger::Instance().Error("ImGui_ImplOpenGL3_Init(\"#version 130\") failed.");
+        ImGui_ImplWin32_Shutdown();
+        ImGui::DestroyContext(m_imguiCtx);
+        m_imguiCtx = nullptr;
+        return false;
+    }
+
+    m_hwnd = hwnd;
+    m_glContext = glCtx;
+    m_glInitialized = true;
+    m_loggedFirstFrame = false;
+
+    std::ostringstream oss;
+    oss << "Live ImGui OpenGL3 overlay initialized (Dear ImGui " << IMGUI_VERSION
+        << ", HWND=" << FormatHandleHex(hwnd)
+        << ", HGLRC=" << FormatHandleHex(glCtx)
+        << ", GLSL=#version 130, hotkey=INSERT).";
+    Logger::Instance().Info(oss.str());
+    return true;
+}
+
+void Overlay::ShutdownImGuiForContext() {
+    if (!m_glInitialized) {
+        return;
+    }
+
+    if (m_imguiCtx) {
+        m_spriteLoader.Clear();
+        m_theme.Shutdown();
+        ImGui::SetCurrentContext(m_imguiCtx);
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplWin32_Shutdown();
+        ImGui::DestroyContext(m_imguiCtx);
+        m_imguiCtx = nullptr;
+    }
+
+    m_hwnd = nullptr;
+    m_glContext = nullptr;
+    m_glInitialized = false;
+    m_loggedFirstFrame = false;
+    Logger::Instance().Info("Live ImGui OpenGL3 overlay shut down cleanly.");
+}
+
+void Overlay::OnSwapBuffers(HDC hdc) {
+    if (!hdc) {
+        return;
+    }
+
+    const HGLRC glCtx = ::wglGetCurrentContext();
+    const HWND hwnd = ::WindowFromDC(hdc);
+    if (!glCtx || !hwnd) {
+        return;
+    }
+
+    if (!m_glInitialized) {
+        if (!InitImGuiForContext(hwnd, glCtx)) {
+            return;
+        }
+    } else if (glCtx != m_glContext || hwnd != m_hwnd) {
+        std::ostringstream oss;
+        oss << "OpenGL context/window changed (old HWND=" << FormatHandleHex(m_hwnd)
+            << ", HGLRC=" << FormatHandleHex(m_glContext)
+            << " -> new HWND=" << FormatHandleHex(hwnd)
+            << ", HGLRC=" << FormatHandleHex(glCtx) << "). Reinitializing ImGui.";
+        Logger::Instance().Warn(oss.str());
+        ShutdownImGuiForContext();
+        if (!InitImGuiForContext(hwnd, glCtx)) {
+            return;
+        }
+    }
+
+    ImGui::SetCurrentContext(m_imguiCtx);
+
+    const bool visible = m_visible.load(std::memory_order_acquire);
+    const bool cursorArmed = CorruptionHook::IsCursorArmed();
+    if (!visible && !cursorArmed) {
+        return;
+    }
+
+    ImGuiIO& io = ImGui::GetIO();
+    io.MouseDrawCursor = visible;
+
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplWin32_NewFrame();
+    ImGui::NewFrame();
+
+    if (visible) {
+        RenderDevInspectorWindow();
+    }
+    if (cursorArmed) {
+        RenderArmedCursorIndicator();
+    }
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+    if (visible && !m_loggedFirstFrame) {
+        const ImDrawData* drawData = ImGui::GetDrawData();
+        RECT rc{};
+        ::GetClientRect(hwnd, &rc);
+        std::ostringstream oss;
+        oss << "Rendered first live OpenGL3 ImGui frame ("
+            << "client=" << (rc.right - rc.left) << "x" << (rc.bottom - rc.top)
+            << ", cmdLists=" << (drawData ? drawData->CmdListsCount : 0)
+            << ", totalVtx=" << (drawData ? drawData->TotalVtxCount : 0)
+            << ", totalIdx=" << (drawData ? drawData->TotalIdxCount : 0)
+            << ").";
+        Logger::Instance().Info(oss.str());
+        m_loggedFirstFrame = true;
+    }
+}
+
+bool Overlay::OnWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    if (msg == WM_KEYDOWN && wParam == VK_INSERT && (lParam & (1LL << 30)) == 0) {
+        const bool nextVisible = !m_visible.load(std::memory_order_acquire);
+        m_visible.store(nextVisible, std::memory_order_release);
+        Logger::Instance().Info(
+            std::string("Overlay toggled via VK_INSERT -> ") + (nextVisible ? "VISIBLE" : "HIDDEN"));
+        return true;
+    }
+
+    const bool visible = m_visible.load(std::memory_order_acquire);
+    if (!visible) {
+        if (msg == WM_KEYDOWN && wParam == VK_ESCAPE && (lParam & (1LL << 30)) == 0 &&
+            CorruptionHook::IsCursorArmed()) {
+            CorruptionHook::DisarmCursor();
+            return true;
+        }
+        return false;
+    }
+
+    if (!m_glInitialized || !m_imguiCtx) {
+        return false;
+    }
+
+    ImGui::SetCurrentContext(m_imguiCtx);
+    ImGui_ImplWin32_WndProcHandler(hwnd, msg, wParam, lParam);
+
+    const ImGuiIO& io = ImGui::GetIO();
+
+    switch (msg) {
+        case WM_MOUSEMOVE:
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONUP:
+        case WM_LBUTTONDBLCLK:
+        case WM_RBUTTONDOWN:
+        case WM_RBUTTONUP:
+        case WM_RBUTTONDBLCLK:
+        case WM_MBUTTONDOWN:
+        case WM_MBUTTONUP:
+        case WM_MBUTTONDBLCLK:
+        case WM_MOUSEWHEEL:
+        case WM_MOUSEHWHEEL:
+            return io.WantCaptureMouse;
+
+        case WM_KEYDOWN:
+        case WM_KEYUP:
+        case WM_SYSKEYDOWN:
+        case WM_SYSKEYUP:
+        case WM_CHAR:
+            return io.WantCaptureKeyboard;
+
+        default:
+            return false;
+    }
+}
+
+void Overlay::SyncSelectedOutcomeRolls() {
+    m_rollValues.clear();
+    if (!m_hasCorruptionCfg || m_corruptionCfg.pools.empty()) {
+        return;
+    }
+
+    if (m_selectedPoolIndex < 0 || m_selectedPoolIndex >= static_cast<int>(m_corruptionCfg.pools.size())) {
+        m_selectedPoolIndex = 0;
+    }
+
+    const auto& pool = m_corruptionCfg.pools[static_cast<std::size_t>(m_selectedPoolIndex)];
+    if (pool.outcomes.empty()) {
+        m_selectedOutcomeIndex = 0;
+        return;
+    }
+
+    if (m_selectedOutcomeIndex < 0 || m_selectedOutcomeIndex >= static_cast<int>(pool.outcomes.size())) {
+        m_selectedOutcomeIndex = 0;
+    }
+
+    const auto& outcome = pool.outcomes[static_cast<std::size_t>(m_selectedOutcomeIndex)];
+    m_rollValues.reserve(outcome.rolls.size());
+    for (const auto& roll : outcome.rolls) {
+        m_rollValues.push_back(roll.maxVal);
+    }
+}
+
+void Overlay::ClampRollValuesToActiveRange() {
+    if (!m_hasCorruptionCfg || m_corruptionCfg.pools.empty()) {
+        return;
+    }
+    if (m_selectedPoolIndex < 0 || m_selectedPoolIndex >= static_cast<int>(m_corruptionCfg.pools.size())) {
+        return;
+    }
+    const auto& pool = m_corruptionCfg.pools[static_cast<std::size_t>(m_selectedPoolIndex)];
+    if (m_selectedOutcomeIndex < 0 || m_selectedOutcomeIndex >= static_cast<int>(pool.outcomes.size())) {
+        return;
+    }
+    const auto& outcome = pool.outcomes[static_cast<std::size_t>(m_selectedOutcomeIndex)];
+    const bool valuesUnlocked = m_cheatMode && m_unlockValues;
+    for (std::size_t i = 0; i < outcome.rolls.size() && i < m_rollValues.size(); ++i) {
+        const auto& roll = outcome.rolls[i];
+        const int activeMin = valuesUnlocked ? roll.unlockedMin : roll.minVal;
+        const int activeMax = valuesUnlocked ? roll.unlockedMax : roll.maxVal;
+        if (m_rollValues[i] < activeMin) {
+            m_rollValues[i] = activeMin;
+        } else if (m_rollValues[i] > activeMax) {
+            m_rollValues[i] = activeMax;
+        }
+    }
+}
+
+void Overlay::ReloadCorruptionConfig() {
+    if (m_corruptionConfigPath.empty()) {
+        m_corruptionStatusMsg = "No corruption config path configured.";
+        Logger::Instance().Warn(m_corruptionStatusMsg);
+        return;
+    }
+
+    const CorruptionLoadResult res = LoadCorruptionConfig(m_corruptionConfigPath);
+    if (res.ok) {
+        m_corruptionCfg = res.data;
+        m_hasCorruptionCfg = true;
+        if (m_selectedPoolIndex >= static_cast<int>(m_corruptionCfg.pools.size())) {
+            m_selectedPoolIndex = 0;
+            m_selectedOutcomeIndex = 0;
+        }
+        SyncSelectedOutcomeRolls();
+        std::ostringstream oss;
+        oss << "Reloaded corruption config: pools=" << m_corruptionCfg.pools.size()
+            << ", total_outcomes=" << m_corruptionCfg.totalOutcomes << ".";
+        m_corruptionStatusMsg = oss.str();
+        Logger::Instance().Info(m_corruptionStatusMsg);
+    } else {
+        m_corruptionStatusMsg = "Reload failed: " + res.error;
+        Logger::Instance().Error(m_corruptionStatusMsg);
+    }
+}
+
+void Overlay::RenderArmedCursorIndicator() {
+    POINT pt{};
+    if (!::GetCursorPos(&pt) || !m_hwnd) {
+        return;
+    }
+    ::ScreenToClient(m_hwnd, &pt);
+
+    const ImVec2 pos(static_cast<float>(pt.x), static_cast<float>(pt.y));
+    ImDrawList* draw = ImGui::GetForegroundDrawList();
+    if (!draw) {
+        return;
+    }
+
+    // Soft crimson glow ring around the cursor tip
+    draw->AddCircleFilled(pos, 14.0f, IM_COL32(255, 40, 40, 45), 24);
+    draw->AddCircle(pos, 11.0f, IM_COL32(255, 70, 70, 210), 24, 2.0f);
+
+    // Bright crimson gauntlet/arrow pointer overlay anchored at cursor tip
+    const ImVec2 tip = pos;
+    const ImVec2 p1(pos.x + 2.0f, pos.y + 20.0f);
+    const ImVec2 p2(pos.x + 7.0f, pos.y + 15.0f);
+    const ImVec2 p3(pos.x + 15.0f, pos.y + 16.0f);
+    draw->AddTriangleFilled(tip, p1, p2, IM_COL32(255, 45, 45, 245));
+    draw->AddTriangleFilled(tip, p2, p3, IM_COL32(200, 20, 20, 245));
+    draw->AddLine(tip, p1, IM_COL32(255, 220, 180, 255), 1.5f);
+    draw->AddLine(p1, p2, IM_COL32(255, 220, 180, 255), 1.5f);
+    draw->AddLine(p2, p3, IM_COL32(255, 220, 180, 255), 1.5f);
+    draw->AddLine(p3, tip, IM_COL32(255, 220, 180, 255), 1.5f);
+
+    // "ARMED" badge with applied stats offset down-right
+    const std::string armedStats = CorruptionHook::GetCursorArmedStatsSummary();
+    const char* headerText = "ARMED";
+    const ImVec2 headerSize = ImGui::CalcTextSize(headerText);
+    const ImVec2 statsSize = armedStats.empty() ? ImVec2(0.0f, 0.0f) : ImGui::CalcTextSize(armedStats.c_str());
+    const float badgeW = (statsSize.x > headerSize.x ? statsSize.x : headerSize.x);
+    const float badgeH = armedStats.empty()
+        ? headerSize.y
+        : (headerSize.y + 2.0f + statsSize.y);
+
+    const ImVec2 labelPos(pos.x + 18.0f, pos.y + 18.0f);
+    draw->AddRectFilled(
+        ImVec2(labelPos.x - 5.0f, labelPos.y - 3.0f),
+        ImVec2(labelPos.x + badgeW + 5.0f, labelPos.y + badgeH + 3.0f),
+        IM_COL32(40, 8, 8, 230),
+        3.0f);
+    draw->AddRect(
+        ImVec2(labelPos.x - 5.0f, labelPos.y - 3.0f),
+        ImVec2(labelPos.x + badgeW + 5.0f, labelPos.y + badgeH + 3.0f),
+        IM_COL32(255, 65, 65, 240),
+        3.0f);
+    draw->AddText(labelPos, IM_COL32(255, 190, 190, 255), headerText);
+    if (!armedStats.empty()) {
+        draw->AddText(
+            ImVec2(labelPos.x, labelPos.y + headerSize.y + 2.0f),
+            IM_COL32(255, 235, 220, 255),
+            armedStats.c_str());
+    }
+}
+
+void Overlay::RenderDevInspectorWindow() {
+    bool open = m_visible.load(std::memory_order_acquire);
+    const ImGuiIO& io = ImGui::GetIO();
+    const float defaultW = (io.DisplaySize.x > 0.0f) ? (io.DisplaySize.x * 0.5f) : 720.0f;
+    const float defaultH = (io.DisplaySize.y > 0.0f) ? (io.DisplaySize.y * 0.5f) : 520.0f;
+    ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(defaultW, defaultH), ImGuiCond_FirstUseEver);
+    const ImGuiWindowFlags winFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse;
+    if (!ImGui::Begin("Hellforge", &open, winFlags)) {
+        if (!open) {
+            m_visible.store(false, std::memory_order_release);
+            Logger::Instance().Info("Overlay closed via window close button -> HIDDEN");
+        }
+        ImGui::End();
+        return;
+    }
+
+    m_theme.DrawStoneWindowFrame("HELLFORGE", nullptr, &open);
+
+    if (!open) {
+        m_visible.store(false, std::memory_order_release);
+        Logger::Instance().Info("Overlay closed via window close button -> HIDDEN");
+    }
+
+    ImGui::TextUnformatted("Mode:");
+    ImGui::SameLine();
+    if (ImGui::RadioButton("Vanilla", !m_cheatMode)) {
+        m_cheatMode = false;
+        m_lockCorruption = true;
+        m_unlockValues = false;
+        m_allowBaseMismatch = false;
+        m_rollEthereal = false;
+        m_selectSockets = false;
+        m_socketCount = 0;
+        m_selectAffixAmount = false;
+        m_unlockAffixCount = false;
+        m_selectAffixes = false;
+        m_selectRolls = false;
+        m_spawnerSelectRolls = false;
+        m_spawnerUnlockValues = false;
+        ClampRollValuesToActiveRange();
+    }
+    ImGui::SameLine();
+    if (ImGui::RadioButton("Cheat", m_cheatMode)) {
+        m_cheatMode = true;
+    }
+
+    // Custom gothic tab strip
+    const float tabAvail = ImGui::GetContentRegionAvail().x;
+    const float tabGap = 6.0f;
+    const float tabW = (tabAvail - tabGap * 2.0f) / 3.0f;
+    if (m_theme.DrawGothicTab("Corruption Selector", m_activeTab == 0, tabW)) {
+        m_activeTab = 0;
+    }
+    ImGui::SameLine(0.0f, tabGap);
+    if (m_theme.DrawGothicTab("Roll Item", m_activeTab == 1, tabW)) {
+        m_activeTab = 1;
+    }
+    ImGui::SameLine(0.0f, tabGap);
+    if (m_theme.DrawGothicTab("Item Spawner", m_activeTab == 2, tabW)) {
+        m_activeTab = 2;
+    }
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    if (m_activeTab == 0) {
+            if (ImGui::Button("Reload JSON")) {
+                ReloadCorruptionConfig();
+            }
+            ImGui::SameLine();
+            ImGui::TextUnformatted(m_corruptionStatusMsg.c_str());
+            ImGui::Separator();
+
+            if (!m_hasCorruptionCfg || m_corruptionCfg.pools.empty()) {
+                ImGui::TextUnformatted("No corruption pools loaded.");
+            } else {
+                const char* preview = m_corruptionCfg.pools[static_cast<std::size_t>(m_selectedPoolIndex)].displayName.c_str();
+                if (ImGui::BeginCombo("Pool", preview)) {
+                    for (int i = 0; i < static_cast<int>(m_corruptionCfg.pools.size()); ++i) {
+                        const bool isSelected = (m_selectedPoolIndex == i);
+                        if (ImGui::Selectable(m_corruptionCfg.pools[static_cast<std::size_t>(i)].displayName.c_str(), isSelected)) {
+                            if (m_selectedPoolIndex != i) {
+                                m_selectedPoolIndex = i;
+                                m_selectedOutcomeIndex = 0;
+                                SyncSelectedOutcomeRolls();
+                            }
+                        }
+                        if (isSelected) {
+                            ImGui::SetItemDefaultFocus();
+                        }
+                    }
+                    ImGui::EndCombo();
+                }
+
+                ImGui::InputTextWithHint(
+                    "Filter",
+                    "Search outcomes/stats...",
+                    m_outcomeFilter,
+                    sizeof(m_outcomeFilter));
+
+                const auto& pool = m_corruptionCfg.pools[static_cast<std::size_t>(m_selectedPoolIndex)];
+                if (ImGui::BeginTable("OutcomesTable", 2, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingStretchProp, ImVec2(0.0f, 230.0f))) {
+                    ImGui::TableSetupColumn("Outcome", ImGuiTableColumnFlags_WidthStretch, 0.42f);
+                    ImGui::TableSetupColumn("Rolls", ImGuiTableColumnFlags_WidthStretch, 0.58f);
+                    ImGui::TableHeadersRow();
+
+                    for (int i = 0; i < static_cast<int>(pool.outcomes.size()); ++i) {
+                        const auto& outcome = pool.outcomes[static_cast<std::size_t>(i)];
+                        const std::string summary = FormatRollsSummary(outcome.rolls);
+                        if (!ContainsCaseInsensitive(outcome.label, m_outcomeFilter) &&
+                            !ContainsCaseInsensitive(summary, m_outcomeFilter)) {
+                            continue;
+                        }
+                        const bool isSelected = (m_selectedOutcomeIndex == i);
+
+                        ImGui::TableNextRow();
+                        ImGui::TableNextColumn();
+                        if (ImGui::Selectable(
+                                outcome.label.c_str(),
+                                isSelected,
+                                ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap)) {
+                            if (m_selectedOutcomeIndex != i) {
+                                m_selectedOutcomeIndex = i;
+                                SyncSelectedOutcomeRolls();
+                            }
+                        }
+                        if (isSelected) {
+                            ImGui::SetItemDefaultFocus();
+                        }
+
+                        ImGui::TableNextColumn();
+                        ImGui::TextUnformatted(summary.c_str());
+                    }
+                    ImGui::EndTable();
+                }
+
+                if (!pool.outcomes.empty() &&
+                    m_selectedOutcomeIndex >= 0 &&
+                    m_selectedOutcomeIndex < static_cast<int>(pool.outcomes.size())) {
+                    const auto& selected = pool.outcomes[static_cast<std::size_t>(m_selectedOutcomeIndex)];
+
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Text("Selected Outcome Rolls: %s", selected.label.c_str());
+
+                    const bool valuesUnlocked = m_cheatMode && m_unlockValues;
+                    if (selected.rolls.empty()) {
+                        ImGui::BulletText("No stat rolls for this outcome.");
+                    } else if (!m_cheatMode) {
+                        for (const auto& roll : selected.rolls) {
+                            if (roll.minVal < roll.maxVal) {
+                                ImGui::BulletText("%s: %d-%d%s (random)", roll.stat.c_str(), roll.minVal, roll.maxVal, roll.unit.c_str());
+                            } else {
+                                ImGui::BulletText("%s: %d%s (fixed)", roll.stat.c_str(), roll.minVal, roll.unit.c_str());
+                            }
+                        }
+                    } else {
+                        bool hasVariableRoll = false;
+                        for (std::size_t rIdx = 0; rIdx < selected.rolls.size(); ++rIdx) {
+                            const auto& roll = selected.rolls[rIdx];
+                            const int activeMin = valuesUnlocked ? roll.unlockedMin : roll.minVal;
+                            const int activeMax = valuesUnlocked ? roll.unlockedMax : roll.maxVal;
+                            if (activeMin < activeMax) {
+                                hasVariableRoll = true;
+                                if (rIdx < m_rollValues.size()) {
+                                    const std::string fmt = (roll.unit == "%") ? "%d%%" : "%d";
+                                    ImGui::PushID(static_cast<int>(rIdx));
+                                    ImGui::SliderInt(roll.stat.c_str(), &m_rollValues[rIdx], activeMin, activeMax, fmt.c_str());
+                                    ImGui::PopID();
+                                }
+                            } else {
+                                ImGui::BulletText("%s: %d%s (fixed)", roll.stat.c_str(), activeMin, roll.unit.c_str());
+                            }
+                        }
+
+                        if (hasVariableRoll) {
+                            if (ImGui::Button("Set Min")) {
+                                for (std::size_t rIdx = 0; rIdx < selected.rolls.size() && rIdx < m_rollValues.size(); ++rIdx) {
+                                    const auto& roll = selected.rolls[rIdx];
+                                    m_rollValues[rIdx] = valuesUnlocked ? roll.unlockedMin : roll.minVal;
+                                }
+                            }
+                            ImGui::SameLine();
+                            if (ImGui::Button("Set Max")) {
+                                for (std::size_t rIdx = 0; rIdx < selected.rolls.size() && rIdx < m_rollValues.size(); ++rIdx) {
+                                    const auto& roll = selected.rolls[rIdx];
+                                    m_rollValues[rIdx] = valuesUnlocked ? roll.unlockedMax : roll.maxVal;
+                                }
+                            }
+                        }
+                    }
+
+                    ImGui::Spacing();
+                    if (!CorruptionHook::IsDirectSupported()) {
+                        ImGui::BeginDisabled();
+                        ImGui::Button("Arm Cursor (Hook Unavailable)");
+                        ImGui::EndDisabled();
+                    } else {
+                        const CorruptionHook::CursorItemState cursorState = CorruptionHook::GetCursorItemState();
+                        const bool cursorArmed = CorruptionHook::IsCursorArmed();
+
+                        if (cursorArmed) {
+                            const std::string armedSummary = CorruptionHook::GetCursorArmedSummary();
+                            ImGui::TextColored(
+                                ImVec4(1.0f, 0.35f, 0.35f, 1.0f),
+                                "CURSOR ARMED: %s - Click any item in inventory (ESC to cancel)",
+                                armedSummary.c_str());
+                        } else if (!cursorState.inGame) {
+                            ImGui::TextDisabled("Enter a single-player game to arm the corruption cursor.");
+                        } else {
+                            ImGui::TextDisabled("Select an outcome and click Arm Cursor, then click an item in your inventory.");
+                        }
+
+                        const bool canArm = cursorState.inGame && !selected.isBrick;
+                        if (!canArm) {
+                            ImGui::BeginDisabled();
+                        }
+                        if (m_theme.DrawPrimaryButton("Arm Cursor")) {
+                            CorruptionHook::DirectCorruptRequest req;
+                            req.corruptId = selected.corruptId;
+                            req.isSockets = selected.isSockets;
+                            req.lockCorruption = m_cheatMode ? m_lockCorruption : true;
+                            req.poolName = pool.displayName;
+                            req.allowedItemTypeIds = pool.itemTypeIds;
+                            req.requireUnique = pool.requireUnique;
+                            req.allowBaseMismatch = m_cheatMode && m_allowBaseMismatch;
+
+                            std::ostringstream sumOss;
+                            std::ostringstream statsOss;
+                            static std::mt19937 rng{std::random_device{}()};
+                            sumOss << pool.displayName << ": " << selected.label;
+                            if (!selected.rolls.empty()) {
+                                sumOss << " (";
+                                for (std::size_t rIdx = 0; rIdx < selected.rolls.size(); ++rIdx) {
+                                    if (rIdx > 0) {
+                                        sumOss << ", ";
+                                        statsOss << ", ";
+                                    }
+                                    const auto& roll = selected.rolls[rIdx];
+                                    int val = roll.maxVal;
+                                    if (!m_cheatMode) {
+                                        if (roll.minVal < roll.maxVal) {
+                                            std::uniform_int_distribution<int> dist(roll.minVal, roll.maxVal);
+                                            val = dist(rng);
+                                            sumOss << roll.minVal << '-' << roll.maxVal << roll.unit << ' ' << roll.stat;
+                                            statsOss << roll.minVal << '-' << roll.maxVal << roll.unit << ' ' << roll.stat;
+                                        } else {
+                                            val = roll.minVal;
+                                            sumOss << val << roll.unit << ' ' << roll.stat;
+                                            statsOss << val << roll.unit << ' ' << roll.stat;
+                                        }
+                                    } else {
+                                        val = (rIdx < m_rollValues.size()) ? m_rollValues[rIdx] : roll.maxVal;
+                                        sumOss << val << roll.unit << ' ' << roll.stat;
+                                        statsOss << val << roll.unit << ' ' << roll.stat;
+                                    }
+
+                                    if (roll.propId >= 0) {
+                                        CorruptionHook::ArmedRoll ar;
+                                        ar.propId = roll.propId;
+                                        ar.rawValue = (roll.rawFixed > 0) ? roll.rawFixed : (val * roll.rawScale);
+                                        req.rolls.push_back(ar);
+                                    }
+                                }
+                                sumOss << ")";
+                            } else {
+                                statsOss << selected.label;
+                            }
+                            req.summary = sumOss.str();
+                            req.statsSummary = statsOss.str();
+                            CorruptionHook::ArmCursor(req);
+                        }
+                        if (!canArm) {
+                            ImGui::EndDisabled();
+                        }
+
+                        if (cursorArmed) {
+                            ImGui::SameLine();
+                            if (ImGui::Button("Disarm")) {
+                                CorruptionHook::DisarmCursor();
+                            }
+                        }
+
+                        if (m_cheatMode) {
+                            ImGui::Checkbox("Lock Corruption", &m_lockCorruption);
+                            if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
+                                ImGui::SetTooltip(
+                                    "Marks the item as corrupted so no additional corruptions can be applied\n"
+                                    "(via this tool or Worldstone Shards).\n"
+                                    "Uncheck to apply stats without locking the item, allowing additional corruptions.");
+                            }
+                            ImGui::SameLine();
+                            if (ImGui::Checkbox("Unlock Values", &m_unlockValues)) {
+                                if (!m_unlockValues) {
+                                    ClampRollValuesToActiveRange();
+                                }
+                            }
+                            if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
+                                ImGui::SetTooltip(
+                                    "Unlocks stat sliders beyond normal corruption ranges up to\n"
+                                    "PD2 ItemStatCost.txt save-bit maximums for each stat.");
+                            }
+                            ImGui::SameLine();
+                            ImGui::Checkbox("Allow Base Mismatch", &m_allowBaseMismatch);
+                            if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
+                                ImGui::SetTooltip(
+                                    "Allows applying a corruption from one item pool (e.g. Weapons)\n"
+                                    "onto a different item type (e.g. a Belt).");
+                            }
+                        }
+
+                        if (selected.isBrick) {
+                            ImGui::TextDisabled("Brick cannot be applied directly (stat/socket outcomes only).");
+                        }
+
+                        const std::string lastResult = CorruptionHook::GetLastDirectResult();
+                        if (!lastResult.empty()) {
+                            if (CorruptionHook::IsLastDirectResultError()) {
+                                ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "%s", lastResult.c_str());
+                            } else {
+                                ImGui::TextUnformatted(lastResult.c_str());
+                            }
+                        }
+                    }
+                }
+            }
+    } else if (m_activeTab == 1) {
+        RenderRollItemTab();
+    } else if (m_activeTab == 2) {
+        RenderItemSpawnerTab();
+    }
+
+    ImGui::End();
+}
+
+void Overlay::RenderRollItemTab() {
+    if (!m_hasItemCreatorCfg || m_itemCreatorCfg.categories.empty()) {
+        ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "Item creator config not loaded: %s", m_itemCreatorStatusMsg.c_str());
+        return;
+    }
+
+    static constexpr const char* kRarityNames[] = {
+        "Low Quality", "Normal", "Superior", "Magic", "Rare", "Crafted"
+    };
+    static constexpr int kRarityQualities[] = { 1, 2, 3, 4, 6, 8 };
+
+    const ImVec4 rarityColors[] = {
+        ImVec4(0.55f, 0.55f, 0.55f, 1.0f), // Low Quality (grey)
+        ImVec4(0.95f, 0.95f, 0.95f, 1.0f), // Normal (white)
+        ImVec4(0.95f, 0.95f, 0.95f, 1.0f), // Superior (white)
+        ImVec4(0.45f, 0.55f, 1.00f, 1.0f), // Magic (blue)
+        ImVec4(1.00f, 1.00f, 0.35f, 1.0f), // Rare (yellow)
+        ImVec4(1.00f, 0.65f, 0.10f, 1.0f), // Crafted (orange)
+    };
+
+    auto formatModRange = [](const ItemModSpec& m) -> std::string {
+        std::ostringstream oss;
+        if (m.isCtc) {
+            oss << m.minVal << "% Chance to Cast Level " << m.maxVal << ' ' << m.skillName << ' ' << m.trigger;
+            return oss.str();
+        }
+        if (m.isCharged) {
+            oss << m.stat;
+            return oss.str();
+        }
+        if (m.minVal == m.maxVal) {
+            if (m.minVal == 0) {
+                oss << m.stat;
+            } else {
+                oss << (m.minVal > 0 ? "+" : "") << m.minVal << m.unit << ' ' << m.stat;
+            }
+        } else {
+            oss << "(" << m.minVal << "-" << m.maxVal << ")" << m.unit << ' ' << m.stat;
+        }
+        return oss.str();
+    };
+
+    auto formatModValue = [](const ItemModSpec& m, int val, int val2 = 0) -> std::string {
+        std::ostringstream oss;
+        if (m.isCtc) {
+            oss << val << "% Chance to Cast Level " << (val2 > 0 ? val2 : m.maxVal) << ' ' << m.skillName << ' ' << m.trigger;
+            return oss.str();
+        }
+        if (m.isCharged) {
+            oss << m.stat;
+            return oss.str();
+        }
+        if (m.minVal == 0 && m.maxVal == 0) {
+            oss << m.stat;
+        } else {
+            oss << (val > 0 ? "+" : "") << val << m.unit << ' ' << m.stat;
+        }
+        return oss.str();
+    };
+
+    auto formatAffixLabel = [&](const AffixDef& a) -> std::string {
+        if (a.mods.empty()) {
+            return "(no stats)";
+        }
+        std::ostringstream oss;
+        for (std::size_t i = 0; i < a.mods.size(); ++i) {
+            if (i > 0) {
+                oss << ", ";
+            }
+            oss << formatModRange(a.mods[i]);
+        }
+        return oss.str();
+    };
+
+    if (ImGui::BeginTable("RollItemLayout", 2, ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerV)) {
+        ImGui::TableSetupColumn("Controls", ImGuiTableColumnFlags_WidthStretch, 0.58f);
+        ImGui::TableSetupColumn("Preview", ImGuiTableColumnFlags_WidthStretch, 0.42f);
+        ImGui::TableNextRow();
+
+        // ===== LEFT COLUMN: SELECTORS & ROLL BUTTON =====
+        ImGui::TableNextColumn();
+
+        const auto& cat = m_itemCreatorCfg.categories[static_cast<std::size_t>(m_rollCategoryIdx)];
+        if (ImGui::BeginCombo("Category", cat.displayName.c_str())) {
+            for (int i = 0; i < static_cast<int>(m_itemCreatorCfg.categories.size()); ++i) {
+                const bool sel = (m_rollCategoryIdx == i);
+                if (ImGui::Selectable(m_itemCreatorCfg.categories[static_cast<std::size_t>(i)].displayName.c_str(), sel)) {
+                    if (m_rollCategoryIdx != i) {
+                        m_rollCategoryIdx = i;
+                        m_rollBaseIdx = 0;
+                        RebuildEligibleAffixes();
+                    }
+                }
+                if (sel) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+
+        const auto& activeCat = m_itemCreatorCfg.categories[static_cast<std::size_t>(m_rollCategoryIdx)];
+        const auto& item = activeCat.items[static_cast<std::size_t>(m_rollBaseIdx)];
+        if (ImGui::BeginCombo("Base Item", item.name.c_str())) {
+            for (int i = 0; i < static_cast<int>(activeCat.items.size()); ++i) {
+                const bool sel = (m_rollBaseIdx == i);
+                if (ImGui::Selectable(activeCat.items[static_cast<std::size_t>(i)].name.c_str(), sel)) {
+                    if (m_rollBaseIdx != i) {
+                        m_rollBaseIdx = i;
+                        RebuildEligibleAffixes();
+                    }
+                }
+                if (sel) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+
+        static constexpr const char* kShortRarityLabels[] = {
+            "Low", "Normal", "Superior", "Magic", "Rare", "Crafted"
+        };
+        ImGui::TextUnformatted("Rarity:");
+        for (int i = 0; i < 6; ++i) {
+            if (i > 0) {
+                ImGui::SameLine(0.0f, 4.0f);
+            }
+            if (m_theme.DrawRarityButton(kShortRarityLabels[i], rarityColors[i], m_rollRarityIdx == i)) {
+                if (m_rollRarityIdx != i) {
+                    m_rollRarityIdx = i;
+                    RebuildEligibleAffixes();
+                }
+            }
+        }
+
+        const bool isCrafted = (m_rollRarityIdx == 5);
+        const bool isAffixRarity = (m_rollRarityIdx >= 3); // Magic, Rare, Crafted
+        const std::string craftPreview = m_craftTypeNames.empty()
+            ? "None"
+            : m_craftTypeNames[static_cast<std::size_t>(m_rollCraftTypeIdx)];
+        if (!isCrafted) {
+            ImGui::BeginDisabled();
+        }
+        if (ImGui::BeginCombo("Craft Type", craftPreview.c_str())) {
+            for (int i = 0; i < static_cast<int>(m_craftTypeNames.size()); ++i) {
+                const bool sel = (m_rollCraftTypeIdx == i);
+                if (ImGui::Selectable(m_craftTypeNames[static_cast<std::size_t>(i)].c_str(), sel)) {
+                    if (m_rollCraftTypeIdx != i) {
+                        m_rollCraftTypeIdx = i;
+                        RebuildEligibleAffixes();
+                    }
+                }
+                if (sel) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+        if (!isCrafted) {
+            ImGui::EndDisabled();
+        }
+
+        const CraftRecipeDef* activeCraft = (isCrafted && !m_craftTypeNames.empty())
+            ? FindCraftRecipeForItem(
+                m_itemCreatorCfg,
+                m_craftTypeNames[static_cast<std::size_t>(m_rollCraftTypeIdx)],
+                item)
+            : nullptr;
+
+        // Clamp sockets and affix counts based on rarity and Unlock Affix Count toggle
+        const int maxItemSockets = (item.maxSockets > 0) ? item.maxSockets : 6;
+        if (m_socketCount > maxItemSockets) m_socketCount = maxItemSockets;
+        if (m_socketCount < 0) m_socketCount = 0;
+
+        const int vanillaMaxP = (m_rollRarityIdx == 3) ? 1 : 3;
+        const int vanillaMaxS = (m_rollRarityIdx == 3) ? 1 : 3;
+        const int maxP = (m_cheatMode && m_selectAffixAmount && m_unlockAffixCount) ? 12 : vanillaMaxP;
+        const int maxS = (m_cheatMode && m_selectAffixAmount && m_unlockAffixCount) ? 12 : vanillaMaxS;
+        if (m_prefixCount > maxP) m_prefixCount = maxP;
+        if (m_suffixCount > maxS) m_suffixCount = maxS;
+
+        const float bottomReserve = ImGui::GetFrameHeightWithSpacing() * 2.5f;
+
+        const bool canBeEthereal = (!item.noDurability && item.durability > 0);
+        if (!canBeEthereal) {
+            m_rollEthereal = false;
+        }
+
+        if (m_cheatMode) {
+            ImGui::Spacing();
+            ImGui::Separator();
+            if (!canBeEthereal) {
+                ImGui::BeginDisabled();
+            }
+            ImGui::Checkbox("Ethereal", &m_rollEthereal);
+            if (!canBeEthereal) {
+                ImGui::EndDisabled();
+                if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+                    ImGui::SetTooltip("This base item type cannot spawn ethereal.");
+                }
+            }
+            ImGui::SameLine();
+            ImGui::Checkbox("Select Sockets", &m_selectSockets);
+            if (m_selectSockets) {
+                ImGui::SliderInt("Sockets", &m_socketCount, 0, maxItemSockets);
+            }
+
+            if (isAffixRarity) {
+                if (ImGui::Checkbox("Select Affix Amount", &m_selectAffixAmount)) {
+                    if (!m_selectAffixAmount) {
+                        m_unlockAffixCount = false;
+                        if (m_prefixCount > vanillaMaxP) m_prefixCount = vanillaMaxP;
+                        if (m_suffixCount > vanillaMaxS) m_suffixCount = vanillaMaxS;
+                    }
+                }
+                if (m_selectAffixAmount) {
+                    ImGui::SameLine();
+                    if (ImGui::Checkbox("Unlock Affix Count", &m_unlockAffixCount)) {
+                        if (!m_unlockAffixCount) {
+                            if (m_prefixCount > vanillaMaxP) m_prefixCount = vanillaMaxP;
+                            if (m_suffixCount > vanillaMaxS) m_suffixCount = vanillaMaxS;
+                        }
+                    }
+                    if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
+                        ImGui::SetTooltip("Unlocks prefix/suffix counts beyond normal rarity limits (up to 12 prefixes + 12 suffixes).");
+                    }
+                    ImGui::SliderInt("Prefixes", &m_prefixCount, 0, maxP);
+                    ImGui::SliderInt("Suffixes", &m_suffixCount, 0, maxS);
+                }
+
+                ImGui::Checkbox("Select Affixes", &m_selectAffixes);
+                ImGui::SameLine();
+                ImGui::Checkbox("Select Rolls", &m_selectRolls);
+
+                const bool showModsPane = m_selectAffixes || (m_selectRolls && isCrafted && activeCraft && !activeCraft->mods.empty());
+                if (showModsPane) {
+                    const float availModsH = ImGui::GetContentRegionAvail().y - bottomReserve;
+                    const float modsH = (availModsH > 80.0f) ? availModsH : 80.0f;
+                    if (ImGui::BeginChild("AffixConfigScroll", ImVec2(0.0f, modsH), true)) {
+                        if (isCrafted && activeCraft && !activeCraft->mods.empty() && m_selectRolls) {
+                            ImGui::TextColored(ImVec4(1.0f, 0.65f, 0.10f, 1.0f), "Crafted Mods (%s):", activeCraft->craftType.c_str());
+                            for (std::size_t i = 0; i < activeCraft->mods.size() && i < 5; ++i) {
+                                const auto& mod = activeCraft->mods[i];
+                                if (mod.minVal < mod.maxVal) {
+                                    ImGui::PushID(static_cast<int>(900 + i));
+                                    ImGui::SliderInt(mod.stat.c_str(), &m_craftModValues[i], mod.minVal, mod.maxVal);
+                                    ImGui::PopID();
+                                } else {
+                                    ImGui::BulletText("%s", formatModValue(mod, mod.minVal).c_str());
+                                }
+                            }
+                            if (m_selectAffixes) {
+                                ImGui::Separator();
+                            }
+                        }
+
+                        if (m_selectAffixes) {
+                            const int activeP = m_selectAffixAmount ? m_prefixCount : vanillaMaxP;
+                            const int activeS = m_selectAffixAmount ? m_suffixCount : vanillaMaxS;
+                            const bool hasCustomCtcOption = !m_itemCreatorCfg.ctcTriggers.empty() && !m_itemCreatorCfg.ctcSkills.empty();
+
+                            auto renderAffixSlot = [&](const char* slotKind, int idBase, int slotIdx, AffixSlotSelection& slot, const std::vector<const AffixDef*>& list) {
+                                if (slot.ctcTriggerIdx < 0 || slot.ctcTriggerIdx >= static_cast<int>(m_itemCreatorCfg.ctcTriggers.size())) {
+                                    slot.ctcTriggerIdx = 0;
+                                }
+                                if (slot.ctcSkillIdx < 0 || slot.ctcSkillIdx >= static_cast<int>(m_itemCreatorCfg.ctcSkills.size())) {
+                                    slot.ctcSkillIdx = 0;
+                                }
+                                ImGui::PushID(idBase + slotIdx);
+                                const std::string comboLabel = std::string(slotKind) + " " + std::to_string(slotIdx + 1);
+                                std::string preview = "(none available)";
+                                if (slot.isCustomCtc && hasCustomCtcOption) {
+                                    const auto& trig = m_itemCreatorCfg.ctcTriggers[static_cast<std::size_t>(slot.ctcTriggerIdx)];
+                                    const auto& sk = m_itemCreatorCfg.ctcSkills[static_cast<std::size_t>(slot.ctcSkillIdx)];
+                                    std::ostringstream oss;
+                                    oss << "Chance to Cast (" << slot.ctcChance << "% Lv" << slot.ctcLevel << ' ' << sk.name << ' ' << trig.label << ")";
+                                    preview = oss.str();
+                                } else if (!list.empty()) {
+                                    preview = formatAffixLabel(*list[static_cast<std::size_t>(slot.listIndex)]);
+                                }
+                                if (ImGui::BeginCombo(comboLabel.c_str(), preview.c_str())) {
+                                    if (hasCustomCtcOption) {
+                                        if (ImGui::Selectable("Chance to Cast...", slot.isCustomCtc)) {
+                                            slot.isCustomCtc = true;
+                                        }
+                                        if (slot.isCustomCtc) ImGui::SetItemDefaultFocus();
+                                        ImGui::Separator();
+                                    }
+                                    for (int i = 0; i < static_cast<int>(list.size()); ++i) {
+                                        const bool sel = (!slot.isCustomCtc && slot.listIndex == i);
+                                        const std::string opt = formatAffixLabel(*list[static_cast<std::size_t>(i)]);
+                                        ImGui::PushID(i);
+                                        if (ImGui::Selectable(opt.c_str(), sel)) {
+                                            slot.isCustomCtc = false;
+                                            slot.listIndex = i;
+                                            const auto* aff = list[static_cast<std::size_t>(i)];
+                                            for (std::size_t m = 0; m < 3; ++m) {
+                                                if (m < aff->mods.size()) {
+                                                    const auto& mod = aff->mods[m];
+                                                    slot.modValues[m] = (mod.isCtc || mod.isCharged) ? mod.minVal : mod.maxVal;
+                                                    slot.modValues2[m] = (mod.isCtc || mod.isCharged) ? mod.maxVal : 0;
+                                                } else {
+                                                    slot.modValues[m] = 0;
+                                                    slot.modValues2[m] = 0;
+                                                }
+                                            }
+                                        }
+                                        if (sel && i > 0) ImGui::SetItemDefaultFocus();
+                                        ImGui::PopID();
+                                    }
+                                    ImGui::EndCombo();
+                                }
+                                if (slot.isCustomCtc && hasCustomCtcOption) {
+                                    ImGui::Indent(12.0f);
+                                    const auto& curTrig = m_itemCreatorCfg.ctcTriggers[static_cast<std::size_t>(slot.ctcTriggerIdx)];
+                                    if (ImGui::BeginCombo("Trigger", curTrig.label.c_str())) {
+                                        for (int t = 0; t < static_cast<int>(m_itemCreatorCfg.ctcTriggers.size()); ++t) {
+                                            const bool sel = (slot.ctcTriggerIdx == t);
+                                            if (ImGui::Selectable(m_itemCreatorCfg.ctcTriggers[static_cast<std::size_t>(t)].label.c_str(), sel)) {
+                                                slot.ctcTriggerIdx = t;
+                                            }
+                                            if (sel) ImGui::SetItemDefaultFocus();
+                                        }
+                                        ImGui::EndCombo();
+                                    }
+                                    const auto& curSk = m_itemCreatorCfg.ctcSkills[static_cast<std::size_t>(slot.ctcSkillIdx)];
+                                    if (ImGui::BeginCombo("Spell", curSk.name.c_str())) {
+                                        for (int k = 0; k < static_cast<int>(m_itemCreatorCfg.ctcSkills.size()); ++k) {
+                                            const bool sel = (slot.ctcSkillIdx == k);
+                                            if (ImGui::Selectable(m_itemCreatorCfg.ctcSkills[static_cast<std::size_t>(k)].name.c_str(), sel)) {
+                                                slot.ctcSkillIdx = k;
+                                            }
+                                            if (sel) ImGui::SetItemDefaultFocus();
+                                        }
+                                        ImGui::EndCombo();
+                                    }
+                                    ImGui::SliderInt("% Chance", &slot.ctcChance, 1, 100, "%d%%");
+                                    ImGui::SliderInt("Level", &slot.ctcLevel, 1, 30);
+                                    ImGui::Unindent(12.0f);
+                                } else if (m_selectRolls && !list.empty()) {
+                                    const auto* aff = list[static_cast<std::size_t>(slot.listIndex)];
+                                    for (std::size_t m = 0; m < aff->mods.size() && m < 3; ++m) {
+                                        const auto& mod = aff->mods[m];
+                                        ImGui::PushID(static_cast<int>(m));
+                                        if (mod.isCtc) {
+                                            ImGui::SliderInt((mod.skillName + " % Chance").c_str(), &slot.modValues[m], 1, 100, "%d%%");
+                                            ImGui::SliderInt((mod.skillName + " Level").c_str(), &slot.modValues2[m], 1, 30);
+                                        } else if (!mod.isCharged && mod.minVal < mod.maxVal) {
+                                            ImGui::SliderInt(mod.stat.c_str(), &slot.modValues[m], mod.minVal, mod.maxVal);
+                                        }
+                                        ImGui::PopID();
+                                    }
+                                }
+                                ImGui::PopID();
+                            };
+
+                            for (int slotIdx = 0; slotIdx < activeP; ++slotIdx) {
+                                renderAffixSlot("Prefix", 100, slotIdx, m_prefixSlots[static_cast<std::size_t>(slotIdx)], m_eligiblePrefixes);
+                            }
+                            for (int slotIdx = 0; slotIdx < activeS; ++slotIdx) {
+                                renderAffixSlot("Suffix", 200, slotIdx, m_suffixSlots[static_cast<std::size_t>(slotIdx)], m_eligibleSuffixes);
+                            }
+                        }
+                    }
+                    ImGui::EndChild();
+                }
+            }
+        }
+
+        // Push Roll Item button & status line to the bottom of the column
+        const float spacerH = ImGui::GetContentRegionAvail().y - bottomReserve;
+        if (spacerH > 0.0f) {
+            ImGui::Dummy(ImVec2(0.0f, spacerH));
+        }
+
+        const CorruptionHook::CursorItemState cursorState = CorruptionHook::GetCursorItemState();
+        const bool vanillaCraftMissing = (!m_cheatMode && isCrafted && !activeCraft);
+        const bool canRoll = CorruptionHook::IsItemRollSupported() && cursorState.inGame && !vanillaCraftMissing;
+        if (!canRoll) {
+            ImGui::BeginDisabled();
+        }
+        if (m_theme.DrawPrimaryButton("Roll Item")) {
+            static std::mt19937 rng{std::random_device{}()};
+            CorruptionHook::ItemRollRequest req;
+            req.classId = item.classId;
+            req.quality = kRarityQualities[m_rollRarityIdx];
+            req.itemLevel = 85;
+            req.identified = isAffixRarity;
+            req.ethereal = m_cheatMode && canBeEthereal && m_rollEthereal;
+            req.sockets = (m_cheatMode && m_selectSockets) ? m_socketCount : 0;
+            const bool customAffixFlow = m_cheatMode && isAffixRarity &&
+                (m_selectAffixAmount || m_selectAffixes || m_selectRolls);
+            req.cheatOverrideAffixes = customAffixFlow;
+            req.summary = std::string(kRarityNames[m_rollRarityIdx]) + " " + item.name;
+
+            if (isCrafted && activeCraft) {
+                for (std::size_t i = 0; i < activeCraft->mods.size() && i < 5; ++i) {
+                    const auto& mod = activeCraft->mods[i];
+                    if (mod.propId < 0) continue;
+                    CorruptionHook::ItemModApply apply;
+                    apply.propId = mod.propId;
+                    apply.param = mod.param;
+                    if (mod.isCtc || mod.isCharged) {
+                        apply.rawValue = mod.minVal;
+                        apply.rawMax = mod.maxVal;
+                        apply.useDistinctMinMax = true;
+                    } else {
+                        int val = mod.minVal;
+                        if (m_cheatMode && m_selectRolls) {
+                            val = m_craftModValues[i];
+                        } else if (mod.minVal < mod.maxVal) {
+                            std::uniform_int_distribution<int> dist(mod.minVal, mod.maxVal);
+                            val = dist(rng);
+                        }
+                        apply.rawValue = val * mod.rawScale;
+                    }
+                    req.extraMods.push_back(apply);
+                }
+            }
+
+            if (customAffixFlow) {
+                int numP = 0;
+                int numS = 0;
+                if (m_selectAffixAmount) {
+                    numP = m_prefixCount;
+                    numS = m_suffixCount;
+                } else if (m_selectAffixes) {
+                    numP = vanillaMaxP;
+                    numS = vanillaMaxS;
+                } else if (m_rollRarityIdx == 3) {
+                    numP = std::uniform_int_distribution<int>(0, 1)(rng);
+                    numS = std::uniform_int_distribution<int>(0, 1)(rng);
+                    if (numP == 0 && numS == 0) numP = 1;
+                } else {
+                    numP = std::uniform_int_distribution<int>(1, 3)(rng);
+                    numS = std::uniform_int_distribution<int>(1, 3)(rng);
+                }
+
+                auto appendAffix = [&](int slotIdx, const std::array<AffixSlotSelection, 12>& slots, const std::vector<const AffixDef*>& list) {
+                    if (m_selectAffixes) {
+                        const auto& chosen = slots[static_cast<std::size_t>(slotIdx)];
+                        if (chosen.isCustomCtc && !m_itemCreatorCfg.ctcTriggers.empty() && !m_itemCreatorCfg.ctcSkills.empty()) {
+                            const auto& trig = m_itemCreatorCfg.ctcTriggers[static_cast<std::size_t>(chosen.ctcTriggerIdx)];
+                            const auto& sk = m_itemCreatorCfg.ctcSkills[static_cast<std::size_t>(chosen.ctcSkillIdx)];
+                            CorruptionHook::ItemModApply apply;
+                            apply.propId = trig.propId;
+                            apply.param = sk.id;
+                            apply.rawValue = chosen.ctcChance;
+                            apply.rawMax = chosen.ctcLevel;
+                            apply.useDistinctMinMax = true;
+                            req.extraMods.push_back(apply);
+                            return;
+                        }
+                    }
+                    if (list.empty()) return;
+                    const AffixDef* aff = nullptr;
+                    const AffixSlotSelection* chosenSlot = nullptr;
+                    if (m_selectAffixes) {
+                        chosenSlot = &slots[static_cast<std::size_t>(slotIdx)];
+                        aff = list[static_cast<std::size_t>(chosenSlot->listIndex)];
+                    } else {
+                        const int rIdx = std::uniform_int_distribution<int>(0, static_cast<int>(list.size()) - 1)(rng);
+                        aff = list[static_cast<std::size_t>(rIdx)];
+                    }
+                    for (std::size_t m = 0; m < aff->mods.size() && m < 3; ++m) {
+                        const auto& mod = aff->mods[m];
+                        if (mod.propId < 0) continue;
+                        CorruptionHook::ItemModApply apply;
+                        apply.propId = mod.propId;
+                        apply.param = mod.param;
+                        if (mod.isCtc) {
+                            apply.rawValue = (m_selectRolls && chosenSlot) ? chosenSlot->modValues[m] : mod.minVal;
+                            apply.rawMax = (m_selectRolls && chosenSlot) ? chosenSlot->modValues2[m] : mod.maxVal;
+                            apply.useDistinctMinMax = true;
+                        } else if (mod.isCharged) {
+                            apply.rawValue = mod.minVal;
+                            apply.rawMax = mod.maxVal;
+                            apply.useDistinctMinMax = true;
+                        } else {
+                            int val = mod.minVal;
+                            if (m_selectRolls && chosenSlot) {
+                                val = chosenSlot->modValues[m];
+                            } else if (mod.minVal < mod.maxVal) {
+                                val = std::uniform_int_distribution<int>(mod.minVal, mod.maxVal)(rng);
+                            }
+                            apply.rawValue = val * mod.rawScale;
+                        }
+                        req.extraMods.push_back(apply);
+                    }
+                };
+                for (int s = 0; s < numP; ++s) {
+                    appendAffix(s, m_prefixSlots, m_eligiblePrefixes);
+                }
+                for (int s = 0; s < numS; ++s) {
+                    appendAffix(s, m_suffixSlots, m_eligibleSuffixes);
+                }
+            }
+
+            CorruptionHook::QueueItemRoll(req);
+        }
+        if (!canRoll) {
+            ImGui::EndDisabled();
+            if (!CorruptionHook::IsItemRollSupported()) {
+                ImGui::TextDisabled("Item drop hook unavailable.");
+            } else if (!cursorState.inGame) {
+                ImGui::TextDisabled("Enter a single-player game to roll items.");
+            } else if (vanillaCraftMissing) {
+                ImGui::TextDisabled("No vanilla craft recipe exists for this base item.");
+            }
+        }
+
+        const std::string lastRollMsg = CorruptionHook::GetLastItemRollResult();
+        if (!lastRollMsg.empty()) {
+            if (CorruptionHook::IsLastItemRollError()) {
+                ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "%s", lastRollMsg.c_str());
+            } else {
+                ImGui::TextUnformatted(lastRollMsg.c_str());
+            }
+        }
+
+        // ===== RIGHT COLUMN: D2-STYLE ITEM PREVIEW =====
+        ImGui::TableNextColumn();
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.04f, 0.04f, 0.05f, 0.96f));
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.45f, 0.38f, 0.25f, 0.90f));
+        if (ImGui::BeginChild("ItemPreviewBox", ImVec2(0.0f, 0.0f), true)) {
+            const float availW = ImGui::GetContentRegionAvail().x;
+            auto drawCentered = [&](const ImVec4& col, const std::string& txt) {
+                const float tw = ImGui::CalcTextSize(txt.c_str()).x;
+                if (tw < availW) {
+                    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - tw) * 0.5f);
+                }
+                ImGui::TextColored(col, "%s", txt.c_str());
+            };
+
+            const ImVec4 white(0.95f, 0.95f, 0.95f, 1.0f);
+            const ImVec4 blue(0.45f, 0.55f, 1.00f, 1.0f);
+            const ImVec4 orange(1.00f, 0.65f, 0.10f, 1.0f);
+            const ImVec4 dim(0.75f, 0.75f, 0.75f, 1.0f);
+
+            // Item sprite preview inside recessed ornate bronze slot
+            if (const SpriteTexture* sprite = m_spriteLoader.GetSprite(item.invFile)) {
+                float drawW = static_cast<float>(sprite->width);
+                float drawH = static_cast<float>(sprite->height);
+                const float maxH = 112.0f;
+                if (drawH > maxH && drawH > 0.0f) {
+                    const float scale = maxH / drawH;
+                    drawW *= scale;
+                    drawH = maxH;
+                }
+                const float slotPad = 8.0f;
+                const float slotW = (drawW + slotPad * 2.0f < 64.0f) ? 64.0f : (drawW + slotPad * 2.0f);
+                const float slotH = (drawH + slotPad * 2.0f < 64.0f) ? 64.0f : (drawH + slotPad * 2.0f);
+                const float contentLeftX = ImGui::GetCursorScreenPos().x;
+                if (slotW < availW) {
+                    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - slotW) * 0.5f);
+                }
+                const ImVec2 slotMin = ImGui::GetCursorScreenPos();
+                const ImVec2 slotMax(slotMin.x + slotW, slotMin.y + slotH);
+                m_theme.DrawItemSlotFrame(slotMin, slotMax);
+                ImGui::SetCursorScreenPos(ImVec2(
+                    slotMin.x + (slotW - drawW) * 0.5f,
+                    slotMin.y + (slotH - drawH) * 0.5f));
+                ImGui::Image(
+                    static_cast<ImTextureID>(static_cast<std::uintptr_t>(sprite->texId)),
+                    ImVec2(drawW, drawH));
+                ImGui::SetCursorScreenPos(ImVec2(contentLeftX, slotMax.y + 6.0f));
+            }
+
+            std::string titleText = item.name;
+            if (m_rollRarityIdx == 0) titleText = "Low Quality " + item.name;
+            else if (m_rollRarityIdx == 2) titleText = "Superior " + item.name;
+            else if (m_rollRarityIdx == 5 && !m_craftTypeNames.empty()) {
+                titleText = m_craftTypeNames[static_cast<std::size_t>(m_rollCraftTypeIdx)] + " " + item.name;
+            }
+            drawCentered(rarityColors[m_rollRarityIdx], titleText);
+            if (isAffixRarity) {
+                drawCentered(dim, std::string("(") + kRarityNames[m_rollRarityIdx] + " - Identified)");
+            }
+            ImGui::Spacing();
+
+            if (item.maxAc > 0) {
+                drawCentered(white, "Defense: " + std::to_string(item.minAc) + "-" + std::to_string(item.maxAc));
+            }
+            if (item.maxDmg > 0) {
+                drawCentered(white, "One-Hand Damage: " + std::to_string(item.minDmg) + " to " + std::to_string(item.maxDmg));
+            }
+            if (item.twoHandMaxDmg > 0) {
+                drawCentered(white, "Two-Hand Damage: " + std::to_string(item.twoHandMinDmg) + " to " + std::to_string(item.twoHandMaxDmg));
+            }
+            if (!item.noDurability && item.durability > 0) {
+                const int effDur = (m_cheatMode && m_rollEthereal) ? ((item.durability / 2) + 1) : item.durability;
+                drawCentered(white, "Durability: " + std::to_string(effDur) + " of " + std::to_string(effDur));
+            }
+            if (item.reqStr > 0) {
+                drawCentered(white, "Required Strength: " + std::to_string(item.reqStr));
+            }
+            if (item.reqDex > 0) {
+                drawCentered(white, "Required Dexterity: " + std::to_string(item.reqDex));
+            }
+            if (item.reqLvl > 0) {
+                drawCentered(white, "Required Level: " + std::to_string(item.reqLvl));
+            }
+            if (m_cheatMode && m_selectSockets && m_socketCount > 0) {
+                drawCentered(blue, "Socketed (" + std::to_string(m_socketCount) + ")");
+            } else if (item.maxSockets > 0) {
+                drawCentered(dim, "Max Sockets: " + std::to_string(item.maxSockets));
+            }
+            if (m_cheatMode && m_rollEthereal) {
+                drawCentered(blue, "Ethereal (Cannot be Repaired)");
+            }
+
+            if (isAffixRarity) {
+                ImGui::Spacing();
+                ImGui::Separator();
+                ImGui::Spacing();
+
+                if (!m_cheatMode) {
+                    if (m_rollRarityIdx == 3) {
+                        drawCentered(blue, "1-2 Random Affixes");
+                        drawCentered(dim, "(0-1 Prefix, 0-1 Suffix)");
+                    } else if (m_rollRarityIdx == 4) {
+                        drawCentered(blue, "3-6 Random Affixes");
+                        drawCentered(dim, "(1-3 Prefixes, 1-3 Suffixes)");
+                    } else if (m_rollRarityIdx == 5) {
+                        drawCentered(blue, "1-4 Random Affixes");
+                        drawCentered(dim, "(max 3 Prefixes, 3 Suffixes)");
+                        if (activeCraft && !activeCraft->mods.empty()) {
+                            ImGui::Spacing();
+                            drawCentered(orange, activeCraft->craftType + " Crafted Mods:");
+                            for (const auto& mod : activeCraft->mods) {
+                                drawCentered(blue, formatModRange(mod));
+                            }
+                        } else {
+                            drawCentered(dim, "(No craft recipe for this base type)");
+                        }
+                    }
+                } else {
+                    if (isCrafted && activeCraft && !activeCraft->mods.empty()) {
+                        for (std::size_t i = 0; i < activeCraft->mods.size() && i < 5; ++i) {
+                            const auto& mod = activeCraft->mods[i];
+                            drawCentered(
+                                blue,
+                                m_selectRolls ? formatModValue(mod, m_craftModValues[i]) : formatModRange(mod));
+                        }
+                    }
+                    if (m_selectAffixes) {
+                        const int activeP = m_selectAffixAmount ? m_prefixCount : vanillaMaxP;
+                        const int activeS = m_selectAffixAmount ? m_suffixCount : vanillaMaxS;
+                        auto drawSlotPreview = [&](const AffixSlotSelection& slot, const std::vector<const AffixDef*>& list) {
+                            if (slot.isCustomCtc && !m_itemCreatorCfg.ctcTriggers.empty() && !m_itemCreatorCfg.ctcSkills.empty()) {
+                                const auto& trig = m_itemCreatorCfg.ctcTriggers[static_cast<std::size_t>(slot.ctcTriggerIdx)];
+                                const auto& sk = m_itemCreatorCfg.ctcSkills[static_cast<std::size_t>(slot.ctcSkillIdx)];
+                                std::ostringstream oss;
+                                oss << slot.ctcChance << "% Chance to Cast Level " << slot.ctcLevel << ' ' << sk.name << ' ' << trig.label;
+                                drawCentered(blue, oss.str());
+                                return;
+                            }
+                            if (list.empty()) return;
+                            const auto* aff = list[static_cast<std::size_t>(slot.listIndex)];
+                            for (std::size_t m = 0; m < aff->mods.size() && m < 3; ++m) {
+                                const auto& mod = aff->mods[m];
+                                drawCentered(
+                                    blue,
+                                    m_selectRolls
+                                        ? formatModValue(mod, slot.modValues[m], slot.modValues2[m])
+                                        : formatModRange(mod));
+                            }
+                        };
+                        for (int s = 0; s < activeP; ++s) {
+                            drawSlotPreview(m_prefixSlots[static_cast<std::size_t>(s)], m_eligiblePrefixes);
+                        }
+                        for (int s = 0; s < activeS; ++s) {
+                            drawSlotPreview(m_suffixSlots[static_cast<std::size_t>(s)], m_eligibleSuffixes);
+                        }
+                    } else if (m_selectAffixAmount) {
+                        drawCentered(
+                            blue,
+                            std::to_string(m_prefixCount) + " Random Prefix(es), " +
+                            std::to_string(m_suffixCount) + " Random Suffix(es)");
+                    } else {
+                        drawCentered(blue, "Random Affixes");
+                    }
+                }
+            }
+        }
+        ImGui::EndChild();
+        ImGui::PopStyleColor(2);
+
+        ImGui::EndTable();
+    }
+}
+
+void Overlay::RenderItemSpawnerTab() {
+    if (!m_hasSpawnerCfg) {
+        ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "Item spawner config not loaded: %s", m_spawnerStatusMsg.c_str());
+        return;
+    }
+
+    static constexpr const char* kGroups[] = {
+        "Gems / Infusions", "Runes", "Misc", "Maps", "Uber Materials", "Uniques", "Sets"
+    };
+
+    auto formatModRange = [](const SpawnerModSpec& m) -> std::string {
+        std::ostringstream oss;
+        if (m.isCtc) {
+            oss << m.minVal << "% Chance to Cast Level " << m.maxVal << ' ' << m.skillName << ' ' << m.trigger;
+            return oss.str();
+        }
+        if (m.isCharged) {
+            return m.stat;
+        }
+        if (m.minVal == m.maxVal) {
+            if (m.minVal == 0) oss << m.stat;
+            else oss << (m.minVal > 0 ? "+" : "") << m.minVal << m.unit << ' ' << m.stat;
+        } else {
+            oss << "(" << m.minVal << "-" << m.maxVal << ")" << m.unit << ' ' << m.stat;
+        }
+        return oss.str();
+    };
+
+    auto formatModVal = [](const SpawnerModSpec& m, int v1, int v2) -> std::string {
+        std::ostringstream oss;
+        if (m.isCtc) {
+            oss << v1 << "% Chance to Cast Level " << (v2 > 0 ? v2 : m.maxVal) << ' ' << m.skillName << ' ' << m.trigger;
+            return oss.str();
+        }
+        if (m.isCharged) {
+            return m.stat;
+        }
+        if (m.minVal == 0 && m.maxVal == 0) oss << m.stat;
+        else oss << (v1 > 0 ? "+" : "") << v1 << m.unit << ' ' << m.stat;
+        return oss.str();
+    };
+
+    if (ImGui::BeginTable("ItemSpawnerLayout", 2, ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersInnerV)) {
+        ImGui::TableSetupColumn("Controls", ImGuiTableColumnFlags_WidthStretch, 0.58f);
+        ImGui::TableSetupColumn("Preview", ImGuiTableColumnFlags_WidthStretch, 0.42f);
+        ImGui::TableNextRow();
+
+        ImGui::TableNextColumn();
+
+        if (ImGui::BeginCombo("Group", kGroups[m_spawnerGroupIdx])) {
+            for (int i = 0; i < 7; ++i) {
+                const bool sel = (m_spawnerGroupIdx == i);
+                if (ImGui::Selectable(kGroups[i], sel)) {
+                    if (m_spawnerGroupIdx != i) {
+                        m_spawnerGroupIdx = i;
+                        m_spawnerSubFilterIdx = 0;
+                        m_spawnerSelectedIdx = 0;
+                        m_spawnerFilter[0] = '\0';
+                        m_spawnerFullStack = false;
+                        SyncSpawnerModValues();
+                    }
+                }
+                if (sel) ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+
+        const bool isUtility = (m_spawnerGroupIdx <= 4);
+        const bool isUnique = (m_spawnerGroupIdx == 5);
+        const float bottomReserve = ImGui::GetFrameHeightWithSpacing() * 2.5f;
+
+        if (!isUtility) {
+            const auto& subGroups = isUnique ? m_spawnerCfg.uniqueCategories : m_spawnerCfg.setNames;
+            const char* subLabel = isUnique ? "Category" : "Set";
+            const char* subPreview = (m_spawnerSubFilterIdx == 0 || m_spawnerSubFilterIdx > static_cast<int>(subGroups.size()))
+                ? "All"
+                : subGroups[static_cast<std::size_t>(m_spawnerSubFilterIdx - 1)].c_str();
+            if (ImGui::BeginCombo(subLabel, subPreview)) {
+                if (ImGui::Selectable("All", m_spawnerSubFilterIdx == 0)) {
+                    m_spawnerSubFilterIdx = 0;
+                }
+                for (int i = 0; i < static_cast<int>(subGroups.size()); ++i) {
+                    const bool sel = (m_spawnerSubFilterIdx == i + 1);
+                    if (ImGui::Selectable(subGroups[static_cast<std::size_t>(i)].c_str(), sel)) {
+                        m_spawnerSubFilterIdx = i + 1;
+                    }
+                    if (sel) ImGui::SetItemDefaultFocus();
+                }
+                ImGui::EndCombo();
+            }
+        }
+
+        ImGui::InputTextWithHint("Filter", "Search items...", m_spawnerFilter, sizeof(m_spawnerFilter));
+
+        const UtilityItemDef* selectedUtil = nullptr;
+        const UniqueSetItemDef* selectedUS = nullptr;
+
+        if (isUtility) {
+            const std::vector<UtilityItemDef>* utilList = nullptr;
+            switch (m_spawnerGroupIdx) {
+                case 0: utilList = &m_spawnerCfg.gemsInfusions; break;
+                case 1: utilList = &m_spawnerCfg.runes; break;
+                case 2: utilList = &m_spawnerCfg.misc; break;
+                case 3: utilList = &m_spawnerCfg.maps; break;
+                case 4: utilList = &m_spawnerCfg.uberMats; break;
+                default: break;
+            }
+            if (utilList && !utilList->empty()) {
+                if (m_spawnerSelectedIdx < 0 || m_spawnerSelectedIdx >= static_cast<int>(utilList->size())) {
+                    m_spawnerSelectedIdx = 0;
+                }
+                const float listAvail = ImGui::GetContentRegionAvail().y - bottomReserve - 36.0f;
+                const float listH = (listAvail > 110.0f) ? listAvail : 110.0f;
+                if (ImGui::BeginChild("SpawnerUtilList", ImVec2(0.0f, listH), true)) {
+                    const float slotSize = 44.0f;
+                    const float gap = 4.0f;
+                    const float availW = ImGui::GetContentRegionAvail().x;
+                    int cols = static_cast<int>((availW + gap) / (slotSize + gap));
+                    if (cols < 1) cols = 1;
+
+                    int placed = 0;
+                    for (int i = 0; i < static_cast<int>(utilList->size()); ++i) {
+                        const auto& it = (*utilList)[static_cast<std::size_t>(i)];
+                        if (!ContainsCaseInsensitive(it.name, m_spawnerFilter) &&
+                            !ContainsCaseInsensitive(it.code, m_spawnerFilter)) {
+                            continue;
+                        }
+                        if (placed % cols != 0) {
+                            ImGui::SameLine(0.0f, gap);
+                        }
+                        ++placed;
+
+                        ImGui::PushID(i);
+                        const ImVec2 cellMin = ImGui::GetCursorScreenPos();
+                        const ImVec2 cellMax(cellMin.x + slotSize, cellMin.y + slotSize);
+                        const bool clicked = ImGui::InvisibleButton("##stashSlot", ImVec2(slotSize, slotSize));
+                        const bool hovered = ImGui::IsItemHovered();
+                        const bool selected = (m_spawnerSelectedIdx == i);
+                        if (clicked) {
+                            m_spawnerSelectedIdx = i;
+                        }
+
+                        m_theme.DrawItemSlotFrame(cellMin, cellMax);
+                        ImDrawList* draw = ImGui::GetWindowDrawList();
+                        if (const SpriteTexture* spr = m_spriteLoader.GetSprite(it.invFile)) {
+                            const float maxIcon = slotSize - 8.0f;
+                            float dw = static_cast<float>(spr->width);
+                            float dh = static_cast<float>(spr->height);
+                            if (dw > maxIcon || dh > maxIcon) {
+                                const float sc = maxIcon / (dw > dh ? dw : dh);
+                                dw *= sc;
+                                dh *= sc;
+                            }
+                            const ImVec2 imin(cellMin.x + (slotSize - dw) * 0.5f, cellMin.y + (slotSize - dh) * 0.5f);
+                            draw->AddImage(
+                                static_cast<ImTextureID>(static_cast<std::uintptr_t>(spr->texId)),
+                                imin,
+                                ImVec2(imin.x + dw, imin.y + dh));
+                        } else {
+                            // Short code fallback label
+                            const ImVec2 ts = ImGui::CalcTextSize(it.code.c_str());
+                            draw->AddText(
+                                ImVec2(cellMin.x + (slotSize - ts.x) * 0.5f, cellMin.y + (slotSize - ts.y) * 0.5f),
+                                IM_COL32(220, 200, 160, 255),
+                                it.code.c_str());
+                        }
+                        if (selected) {
+                            draw->AddRect(cellMin, cellMax, IM_COL32(242, 200, 108, 255), 1.0f, 0, 2.0f);
+                        } else if (hovered) {
+                            draw->AddRect(cellMin, cellMax, IM_COL32(180, 148, 92, 230), 1.0f, 0, 1.4f);
+                        }
+                        if (hovered) {
+                            if (it.stackable && it.maxStack > 1) {
+                                ImGui::SetTooltip("%s (Max Stack: %d)", it.name.c_str(), it.maxStack);
+                            } else {
+                                ImGui::SetTooltip("%s", it.name.c_str());
+                            }
+                        }
+                        ImGui::PopID();
+                    }
+                }
+                ImGui::EndChild();
+                selectedUtil = &(*utilList)[static_cast<std::size_t>(m_spawnerSelectedIdx)];
+
+                if (selectedUtil->stackable && selectedUtil->maxStack > 1) {
+                    if (ImGui::RadioButton("Single (1)", !m_spawnerFullStack)) {
+                        m_spawnerFullStack = false;
+                    }
+                    ImGui::SameLine();
+                    const std::string stackLbl = "Full Stack (" + std::to_string(selectedUtil->maxStack) + ")";
+                    if (ImGui::RadioButton(stackLbl.c_str(), m_spawnerFullStack)) {
+                        m_spawnerFullStack = true;
+                    }
+                } else {
+                    m_spawnerFullStack = false;
+                }
+            }
+        } else {
+            const auto& usList = isUnique ? m_spawnerCfg.uniques : m_spawnerCfg.sets;
+            const auto& subGroups = isUnique ? m_spawnerCfg.uniqueCategories : m_spawnerCfg.setNames;
+            const std::string activeSub = (m_spawnerSubFilterIdx > 0 && m_spawnerSubFilterIdx <= static_cast<int>(subGroups.size()))
+                ? subGroups[static_cast<std::size_t>(m_spawnerSubFilterIdx - 1)]
+                : std::string();
+
+            if (!usList.empty()) {
+                if (m_spawnerSelectedIdx < 0 || m_spawnerSelectedIdx >= static_cast<int>(usList.size())) {
+                    m_spawnerSelectedIdx = 0;
+                    SyncSpawnerModValues();
+                }
+
+                const bool showRollSliders = m_cheatMode && m_spawnerSelectRolls;
+                const float totalAvail = ImGui::GetContentRegionAvail().y - bottomReserve - (m_cheatMode ? 28.0f : 0.0f);
+                const float listH = showRollSliders ? (totalAvail * 0.48f) : totalAvail;
+
+                if (ImGui::BeginChild("SpawnerUSList", ImVec2(0.0f, (listH > 80.0f) ? listH : 80.0f), true)) {
+                    for (int i = 0; i < static_cast<int>(usList.size()); ++i) {
+                        const auto& it = usList[static_cast<std::size_t>(i)];
+                        if (!activeSub.empty() && it.groupName != activeSub) {
+                            continue;
+                        }
+                        if (!ContainsCaseInsensitive(it.name, m_spawnerFilter) &&
+                            !ContainsCaseInsensitive(it.baseName, m_spawnerFilter) &&
+                            !ContainsCaseInsensitive(it.groupName, m_spawnerFilter)) {
+                            continue;
+                        }
+                        const std::string rowLabel = it.name + " (" + it.baseName + ")";
+                        ImGui::PushID(i);
+                        if (ImGui::Selectable(rowLabel.c_str(), m_spawnerSelectedIdx == i)) {
+                            if (m_spawnerSelectedIdx != i) {
+                                m_spawnerSelectedIdx = i;
+                                SyncSpawnerModValues();
+                            }
+                        }
+                        ImGui::PopID();
+                    }
+                }
+                ImGui::EndChild();
+
+                selectedUS = &usList[static_cast<std::size_t>(m_spawnerSelectedIdx)];
+                const bool hasFacetToggle = (selectedUS->altFileIndex >= 0 && !selectedUS->altMods.empty());
+                if (hasFacetToggle) {
+                    ImGui::TextUnformatted("Facet:");
+                    ImGui::SameLine();
+                    if (ImGui::RadioButton("Die", !m_spawnerFacetLevelUp)) {
+                        m_spawnerFacetLevelUp = false;
+                        SyncSpawnerModValues();
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::RadioButton("Level-Up", m_spawnerFacetLevelUp)) {
+                        m_spawnerFacetLevelUp = true;
+                        SyncSpawnerModValues();
+                    }
+                }
+                const auto& activeUSMods = (hasFacetToggle && m_spawnerFacetLevelUp) ? selectedUS->altMods : selectedUS->mods;
+
+                if (m_cheatMode) {
+                    if (ImGui::Checkbox("Select Rolls", &m_spawnerSelectRolls)) {
+                        if (!m_spawnerSelectRolls) {
+                            m_spawnerUnlockValues = false;
+                        }
+                    }
+                    if (m_spawnerSelectRolls) {
+                        ImGui::SameLine();
+                        if (ImGui::Checkbox("Unlock Values", &m_spawnerUnlockValues)) {
+                            if (!m_spawnerUnlockValues && selectedUS) {
+                                for (std::size_t i = 0; i < activeUSMods.size() && i < m_spawnerModValues.size(); ++i) {
+                                    const auto& mod = activeUSMods[i];
+                                    if (!mod.isCtc && !mod.isCharged) {
+                                        if (m_spawnerModValues[i] < mod.minVal) m_spawnerModValues[i] = mod.minVal;
+                                        if (m_spawnerModValues[i] > mod.maxVal) m_spawnerModValues[i] = mod.maxVal;
+                                    }
+                                }
+                            }
+                        }
+                        const float slidersAvail = ImGui::GetContentRegionAvail().y - bottomReserve;
+                        if (ImGui::BeginChild("SpawnerRollsScroll", ImVec2(0.0f, (slidersAvail > 70.0f) ? slidersAvail : 70.0f), true)) {
+                            for (std::size_t i = 0; i < activeUSMods.size() && i < m_spawnerModValues.size(); ++i) {
+                                const auto& mod = activeUSMods[i];
+                                ImGui::PushID(static_cast<int>(i));
+                                if (mod.isCtc) {
+                                    ImGui::SliderInt((mod.skillName + " % Chance").c_str(), &m_spawnerModValues[i], 1, 100, "%d%%");
+                                    ImGui::SliderInt((mod.skillName + " Level").c_str(), &m_spawnerModValues2[i], 1, 30);
+                                } else if (!mod.isCharged) {
+                                    const int activeMin = m_spawnerUnlockValues ? mod.unlockedMin : mod.minVal;
+                                    const int activeMax = m_spawnerUnlockValues ? mod.unlockedMax : mod.maxVal;
+                                    if (activeMin < activeMax) {
+                                        ImGui::SliderInt(mod.stat.c_str(), &m_spawnerModValues[i], activeMin, activeMax);
+                                    } else {
+                                        ImGui::BulletText("%s", formatModRange(mod).c_str());
+                                    }
+                                } else {
+                                    ImGui::BulletText("%s", mod.stat.c_str());
+                                }
+                                ImGui::PopID();
+                            }
+                        }
+                        ImGui::EndChild();
+                    }
+                }
+            }
+        }
+
+        const float spacerH = ImGui::GetContentRegionAvail().y - bottomReserve;
+        if (spacerH > 0.0f) {
+            ImGui::Dummy(ImVec2(0.0f, spacerH));
+        }
+
+        const CorruptionHook::CursorItemState cursorState = CorruptionHook::GetCursorItemState();
+        const bool hasSelection = (selectedUtil != nullptr || selectedUS != nullptr);
+        const bool canSpawn = CorruptionHook::IsItemRollSupported() && cursorState.inGame && hasSelection;
+        if (!canSpawn) {
+            ImGui::BeginDisabled();
+        }
+        if (m_theme.DrawPrimaryButton("Spawn Item")) {
+            static std::mt19937 rng{std::random_device{}()};
+            CorruptionHook::ItemRollRequest req;
+            if (selectedUtil) {
+                req.classId = selectedUtil->classId;
+                req.quality = 2; // Normal
+                req.itemLevel = 85;
+                req.quantity = (selectedUtil->stackable && m_spawnerFullStack) ? selectedUtil->maxStack : 1;
+                req.summary = selectedUtil->name + (req.quantity > 1 ? (" x" + std::to_string(req.quantity)) : "");
+            } else if (selectedUS) {
+                const bool useAltFacet = (selectedUS->altFileIndex >= 0 && !selectedUS->altMods.empty() && m_spawnerFacetLevelUp);
+                const auto& spawnMods = useAltFacet ? selectedUS->altMods : selectedUS->mods;
+                req.classId = selectedUS->classId;
+                req.quality = selectedUS->isSet ? 5 : 7;
+                req.fileIndex = useAltFacet ? selectedUS->altFileIndex : selectedUS->fileIndex;
+                req.itemLevel = 85;
+                req.identified = true;
+                req.cheatOverrideAffixes = true; // exact fileIndex + exact/rolled props
+                req.summary = selectedUS->name + (selectedUS->altFileIndex >= 0 ? (useAltFacet ? " (Level-Up)" : " (Die)") : "");
+
+                for (std::size_t i = 0; i < spawnMods.size(); ++i) {
+                    const auto& mod = spawnMods[i];
+                    if (mod.propId < 0) continue;
+                    CorruptionHook::ItemModApply apply;
+                    apply.propId = mod.propId;
+                    apply.param = mod.param;
+                    if (mod.isCtc) {
+                        const bool custom = m_cheatMode && m_spawnerSelectRolls && i < m_spawnerModValues.size();
+                        apply.rawValue = custom ? m_spawnerModValues[i] : mod.minVal;
+                        apply.rawMax = custom ? m_spawnerModValues2[i] : mod.maxVal;
+                        apply.useDistinctMinMax = true;
+                    } else if (mod.isCharged) {
+                        apply.rawValue = mod.minVal;
+                        apply.rawMax = mod.maxVal;
+                        apply.useDistinctMinMax = true;
+                    } else {
+                        int val = mod.minVal;
+                        if (m_cheatMode && m_spawnerSelectRolls && i < m_spawnerModValues.size()) {
+                            val = m_spawnerModValues[i];
+                        } else if (mod.minVal < mod.maxVal) {
+                            val = std::uniform_int_distribution<int>(mod.minVal, mod.maxVal)(rng);
+                        }
+                        apply.rawValue = val * mod.rawScale;
+                    }
+                    req.extraMods.push_back(apply);
+                }
+            }
+            CorruptionHook::QueueItemRoll(req);
+        }
+        if (!canSpawn) {
+            ImGui::EndDisabled();
+            if (!CorruptionHook::IsItemRollSupported()) {
+                ImGui::TextDisabled("Item drop hook unavailable.");
+            } else if (!cursorState.inGame) {
+                ImGui::TextDisabled("Enter a single-player game to spawn items.");
+            }
+        }
+
+        const std::string lastRollMsg = CorruptionHook::GetLastItemRollResult();
+        if (!lastRollMsg.empty()) {
+            if (CorruptionHook::IsLastItemRollError()) {
+                ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "%s", lastRollMsg.c_str());
+            } else {
+                ImGui::TextUnformatted(lastRollMsg.c_str());
+            }
+        }
+
+        // ===== RIGHT COLUMN: D2-STYLE ITEM PREVIEW =====
+        ImGui::TableNextColumn();
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.04f, 0.04f, 0.05f, 0.96f));
+        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.45f, 0.38f, 0.25f, 0.90f));
+        if (ImGui::BeginChild("SpawnerPreviewBox", ImVec2(0.0f, 0.0f), true)) {
+            const float availW = ImGui::GetContentRegionAvail().x;
+            auto drawCentered = [&](const ImVec4& col, const std::string& txt) {
+                const float tw = ImGui::CalcTextSize(txt.c_str()).x;
+                if (tw < availW) {
+                    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - tw) * 0.5f);
+                }
+                ImGui::TextColored(col, "%s", txt.c_str());
+            };
+
+            const std::string invFile = selectedUtil ? selectedUtil->invFile : (selectedUS ? selectedUS->invFile : "");
+            if (const SpriteTexture* sprite = m_spriteLoader.GetSprite(invFile)) {
+                float drawW = static_cast<float>(sprite->width);
+                float drawH = static_cast<float>(sprite->height);
+                const float maxH = 112.0f;
+                if (drawH > maxH && drawH > 0.0f) {
+                    const float scale = maxH / drawH;
+                    drawW *= scale;
+                    drawH = maxH;
+                }
+                const float slotPad = 8.0f;
+                const float slotW = (drawW + slotPad * 2.0f < 64.0f) ? 64.0f : (drawW + slotPad * 2.0f);
+                const float slotH = (drawH + slotPad * 2.0f < 64.0f) ? 64.0f : (drawH + slotPad * 2.0f);
+                const float contentLeftX = ImGui::GetCursorScreenPos().x;
+                if (slotW < availW) {
+                    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - slotW) * 0.5f);
+                }
+                const ImVec2 slotMin = ImGui::GetCursorScreenPos();
+                const ImVec2 slotMax(slotMin.x + slotW, slotMin.y + slotH);
+                m_theme.DrawItemSlotFrame(slotMin, slotMax);
+                ImGui::SetCursorScreenPos(ImVec2(
+                    slotMin.x + (slotW - drawW) * 0.5f,
+                    slotMin.y + (slotH - drawH) * 0.5f));
+                ImGui::Image(
+                    static_cast<ImTextureID>(static_cast<std::uintptr_t>(sprite->texId)),
+                    ImVec2(drawW, drawH));
+                ImGui::SetCursorScreenPos(ImVec2(contentLeftX, slotMax.y + 6.0f));
+            }
+
+            const ImVec4 white(0.95f, 0.95f, 0.95f, 1.0f);
+            const ImVec4 blue(0.45f, 0.55f, 1.00f, 1.0f);
+            const ImVec4 gold(0.78f, 0.70f, 0.47f, 1.0f);
+            const ImVec4 green(0.00f, 0.88f, 0.00f, 1.0f);
+            const ImVec4 orange(1.00f, 0.65f, 0.10f, 1.0f);
+            const ImVec4 dim(0.75f, 0.75f, 0.75f, 1.0f);
+
+            if (selectedUtil) {
+                drawCentered(m_spawnerGroupIdx == 1 ? orange : white, selectedUtil->name);
+                if (selectedUtil->reqLvl > 0) {
+                    drawCentered(white, "Required Level: " + std::to_string(selectedUtil->reqLvl));
+                }
+                if (selectedUtil->stackable && selectedUtil->maxStack > 1) {
+                    const int qty = m_spawnerFullStack ? selectedUtil->maxStack : 1;
+                    drawCentered(dim, "Quantity: " + std::to_string(qty) + " (Max " + std::to_string(selectedUtil->maxStack) + ")");
+                }
+            } else if (selectedUS) {
+                const bool useAltFacet = (selectedUS->altFileIndex >= 0 && !selectedUS->altMods.empty() && m_spawnerFacetLevelUp);
+                const auto& previewMods = useAltFacet ? selectedUS->altMods : selectedUS->mods;
+                drawCentered(
+                    selectedUS->isSet ? green : gold,
+                    selectedUS->name + (selectedUS->altFileIndex >= 0 ? (useAltFacet ? " (Level-Up)" : " (Die)") : ""));
+                drawCentered(selectedUS->isSet ? green : gold, selectedUS->baseName);
+                drawCentered(dim, selectedUS->groupName);
+                ImGui::Spacing();
+                if (selectedUS->maxAc > 0) {
+                    drawCentered(white, "Defense: " + std::to_string(selectedUS->minAc) + "-" + std::to_string(selectedUS->maxAc));
+                }
+                if (selectedUS->maxDmg > 0) {
+                    drawCentered(white, "Damage: " + std::to_string(selectedUS->minDmg) + " to " + std::to_string(selectedUS->maxDmg));
+                }
+                if (!selectedUS->noDurability && selectedUS->durability > 0) {
+                    drawCentered(white, "Durability: " + std::to_string(selectedUS->durability) + " of " + std::to_string(selectedUS->durability));
+                }
+                if (selectedUS->reqLvl > 0) {
+                    drawCentered(white, "Required Level: " + std::to_string(selectedUS->reqLvl));
+                }
+                ImGui::Spacing();
+                ImGui::Separator();
+                ImGui::Spacing();
+                for (std::size_t i = 0; i < previewMods.size(); ++i) {
+                    const auto& mod = previewMods[i];
+                    const bool showCustom = m_cheatMode && m_spawnerSelectRolls && i < m_spawnerModValues.size();
+                    drawCentered(
+                        blue,
+                        showCustom ? formatModVal(mod, m_spawnerModValues[i], m_spawnerModValues2[i]) : formatModRange(mod));
+                }
+            }
+        }
+        ImGui::EndChild();
+        ImGui::PopStyleColor(2);
+
+        ImGui::EndTable();
+    }
+}
+
+} // namespace pd2dev

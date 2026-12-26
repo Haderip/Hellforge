@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "pd2_season": "Season 14",
+  "warning": "Targets with verified=false are unverified placeholders. Do not enable hooking or memory patches on unverified targets.",
+  "targets": [
+    {
+      "name": "CorruptionRollHook",
+      "module": "D2Common.dll",
+      "kind": "ordinal",
+      "export_name": "#10914 (ITEMS_AssignProperty)",
+      "pattern": "56 8B 74 24 08 85 F6 74 3D 57 8B 7C 24 10",
+      "rva_hex": "0x047730",
+      "verified": true,
+      "notes": "Verified against local D2Common.dll (timestamp 0x4B95C439) and D2Game.dll CUBE_ExecuteRecipe call at 0x6FC9293A."
+    },
+    {
+      "name": "D2GameTickHook",
+      "module": "D2Game.dll",
+      "kind": "rva",
+      "export_name": "GAME_ProcessPackets",
+      "pattern": "83 EC 28 53 55 8B 6C 24 34 56 57",
+      "rva_hex": "0x02CA20",
+      "verified": true,
+      "notes": "Verified against local D2Game.dll (timestamp 0x4B95C6B2). Called 25 Hz on server thread with pGame locked."
+    },
+    {
+      "name": "D2GameSyncInventory",
+      "module": "D2Game.dll",
+      "kind": "rva",
+      "export_name": "D2GAME_ITEMS_UpdateClientInventory",
+      "pattern": "83 EC 30 55 8B 6C 24 3C 85 ED",
+      "rva_hex": "0x0D51A0",
+      "verified": true,
+      "notes": "Verified against local D2Game.dll (timestamp 0x4B95C6B2). Syncs updated item stats to the client."
+    },
+    {
+      "name": "D2GameSendItemPacket",
+      "module": "D2Game.dll",
+      "kind": "rva",
+      "export_name": "D2GAME_PACKETS_Send0x9C_Item",
+      "pattern": "55 8B EC 83 E4 F8 81 EC 04 01 00 00",
+      "rva_hex": "0x08D3D0",
+      "verified": true,
+      "notes": "Verified against local D2Game.dll (timestamp 0x4B95C6B2). Sends 0x9C item packet with action 0x0E to refresh client item tooltip."
+    },
+    {
+      "name": "ItemCreateServerFn",
+      "module": "D2Game.dll",
+      "kind": "pattern",
+      "pattern": "UNVERIFIED_PLACEHOLDER",
+      "rva_hex": "0x00000000",
+      "verified": false,
+      "notes": "Placeholder for offline single-player server-side item creation helper (normal/superior/magic/rare/unique). Must be confirmed in D2Game.dll."
+    },
+    {
+      "name": "D2GLSwapBuffers",
+      "module": "opengl32.dll",
+      "kind": "export",
+      "export_name": "wglSwapBuffers",
+      "pattern": "EXPORT_RESOLVED",
+      "rva_hex": "0x00000000",
+      "verified": true,
+      "notes": "Verified live against D2GL OpenGL 4.6 overlay hook in Milestone 2."
+    }
+  ]
+}
