@@ -112,6 +112,10 @@ constexpr int32_t kStatStatPts = 4;
 constexpr int32_t kStatNewSkills = 5;
 constexpr int32_t kStatHitPoints = 6;
 constexpr int32_t kStatMaxHp = 7;
+constexpr int32_t kStatMana = 8;
+constexpr int32_t kStatMaxMana = 9;
+constexpr int32_t kStatStamina = 10;
+constexpr int32_t kStatMaxStamina = 11;
 constexpr int32_t kStatLevel = 12;
 constexpr int32_t kStatExperience = 13;
 constexpr int32_t kStatLastExp = 29;
@@ -447,6 +451,18 @@ bool g_lastCharIsError = false;
 // Teleports & boss spawner state
 bool g_hasPendingTeleport = false;
 int g_pendingTeleportLevel = 1;
+int g_pendingTeleportPreTown = 0;
+int g_pendingTeleportDelayTicks = 0;
+int g_pendingTeleportNudgeX = 0;
+int g_pendingTeleportNudgeY = 0;
+int g_pendingTeleportNudgeHops = 0;
+bool g_pendingTeleportToTargetXY = false;
+int g_pendingTeleportTargetX = 0;
+int g_pendingTeleportTargetY = 0;
+int g_pendingTeleportTargetHops = 0;
+int g_pendingTeleportPostSpawnId = -1;
+int g_pendingTeleportPostSpawnX = 0;
+int g_pendingTeleportPostSpawnY = 0;
 std::string g_pendingTeleportLabel;
 bool g_pendingUberPortal = false;
 int g_pendingUberLevel = 0;
@@ -487,6 +503,20 @@ void ReadItemMeta(void* pItem, bool& isItem, uint32_t& quality, uint32_t& flags)
     isItem = true;
     quality = *reinterpret_cast<const uint32_t*>(itemData + 0x00);
     flags = *reinterpret_cast<const uint32_t*>(itemData + 0x18);
+}
+
+bool IsPlayerInTown(const uint8_t* playerBytes) {
+    if (!playerBytes) return false;
+    const auto* dynPath = *reinterpret_cast<const uint8_t* const*>(playerBytes + 0x2C);
+    if (!dynPath) return false;
+    const auto* pRoom = *reinterpret_cast<const uint8_t* const*>(dynPath + 0x1C);
+    if (!pRoom) return false;
+    const auto* pRoom2 = *reinterpret_cast<const uint8_t* const*>(pRoom + 0x10);
+    if (!pRoom2) return false;
+    const auto* pLevel = *reinterpret_cast<const uint8_t* const*>(pRoom2 + 0x58);
+    if (!pLevel) return false;
+    const uint32_t levelId = *reinterpret_cast<const uint32_t*>(pLevel + 0x1D0);
+    return levelId == 1 || levelId == 40 || levelId == 75 || levelId == 103 || levelId == 109;
 }
 
 void __stdcall HookedGameTick(void* pGame) {
@@ -572,6 +602,18 @@ void __stdcall HookedGameTick(void* pGame) {
     uint64_t wpMask = 0;
     bool doTeleport = false;
     int tpLevel = 1;
+    int tpPreTown = 0;
+    int tpDelayTicks = 0;
+    int tpNudgeX = 0;
+    int tpNudgeY = 0;
+    int tpNudgeHops = 0;
+    bool tpToTargetXY = false;
+    int tpTargetX = 0;
+    int tpTargetY = 0;
+    int tpTargetHops = 0;
+    int tpPostSpawnId = -1;
+    int tpPostSpawnX = 0;
+    int tpPostSpawnY = 0;
     std::string tpLabel;
     bool doUberPortal = false;
     int uberLevel = 0;
@@ -586,9 +628,20 @@ void __stdcall HookedGameTick(void* pGame) {
         std::lock_guard<std::mutex> lock(g_mutex);
         perLevelCfg = g_perLevelSettings;
         if (g_hasPendingTeleport) {
-            g_hasPendingTeleport = false;
             doTeleport = true;
             tpLevel = g_pendingTeleportLevel;
+            tpPreTown = g_pendingTeleportPreTown;
+            tpDelayTicks = g_pendingTeleportDelayTicks;
+            tpNudgeX = g_pendingTeleportNudgeX;
+            tpNudgeY = g_pendingTeleportNudgeY;
+            tpNudgeHops = g_pendingTeleportNudgeHops;
+            tpToTargetXY = g_pendingTeleportToTargetXY;
+            tpTargetX = g_pendingTeleportTargetX;
+            tpTargetY = g_pendingTeleportTargetY;
+            tpTargetHops = g_pendingTeleportTargetHops;
+            tpPostSpawnId = g_pendingTeleportPostSpawnId;
+            tpPostSpawnX = g_pendingTeleportPostSpawnX;
+            tpPostSpawnY = g_pendingTeleportPostSpawnY;
             tpLabel = g_pendingTeleportLabel;
         }
         if (g_pendingUberPortal) {
@@ -711,10 +764,52 @@ void __stdcall HookedGameTick(void* pGame) {
     }
 
     if (doStats) {
+        const int oldVit = readBaseStat(kStatVitality);
+        const int oldEnr = readBaseStat(kStatEnergy);
+        const int classId = static_cast<int>(*reinterpret_cast<const int32_t*>(playerBytes + 0x04));
+
         setAndSendStat(kStatStrength, static_cast<uint32_t>(statsReq.strength));
         setAndSendStat(kStatDexterity, static_cast<uint32_t>(statsReq.dexterity));
         setAndSendStat(kStatEnergy, static_cast<uint32_t>(statsReq.energy));
         setAndSendStat(kStatVitality, static_cast<uint32_t>(statsReq.vitality));
+
+        // Apply CharStats.txt secondary stat effects for Vitality (Life, Stamina) and Energy (Mana)
+        if (classId >= 0 && classId < 7) {
+            struct AttrScaling { int lifePerVitQ; int stamPerVitQ; int manaPerEnrQ; };
+            static constexpr std::array<AttrScaling, 7> kAttrScaling = {{
+                {12, 4, 6}, // 0: Amazon     (3.0 life, 1.0 stam, 1.5 mana)
+                { 8, 4, 8}, // 1: Sorceress  (2.0 life, 1.0 stam, 2.0 mana)
+                { 8, 4, 8}, // 2: Necromancer(2.0 life, 1.0 stam, 2.0 mana)
+                {12, 4, 6}, // 3: Paladin    (3.0 life, 1.0 stam, 1.5 mana)
+                {16, 4, 4}, // 4: Barbarian  (4.0 life, 1.0 stam, 1.0 mana)
+                { 8, 4, 8}, // 5: Druid      (2.0 life, 1.0 stam, 2.0 mana)
+                {12, 5, 7}, // 6: Assassin   (3.0 life, 1.25 stam, 1.75 mana)
+            }};
+            const AttrScaling& sc = kAttrScaling[static_cast<std::size_t>(classId)];
+            const int deltaVit = statsReq.vitality - oldVit;
+            if (deltaVit != 0) {
+                const int hpDelta = deltaVit * sc.lifePerVitQ * 64;
+                const int stamDelta = deltaVit * sc.stamPerVitQ * 64;
+                const int newMaxHp = std::max(256, readBaseStat(kStatMaxHp) + hpDelta);
+                const int newHp = std::clamp(readBaseStat(kStatHitPoints) + hpDelta, 256, newMaxHp);
+                setAndSendStat(kStatMaxHp, static_cast<uint32_t>(newMaxHp));
+                setAndSendStat(kStatHitPoints, static_cast<uint32_t>(newHp));
+
+                const int newMaxStam = std::max(256, readBaseStat(kStatMaxStamina) + stamDelta);
+                const int newStam = std::clamp(readBaseStat(kStatStamina) + stamDelta, 0, newMaxStam);
+                setAndSendStat(kStatMaxStamina, static_cast<uint32_t>(newMaxStam));
+                setAndSendStat(kStatStamina, static_cast<uint32_t>(newStam));
+            }
+            const int deltaEnr = statsReq.energy - oldEnr;
+            if (deltaEnr != 0) {
+                const int manaDelta = deltaEnr * sc.manaPerEnrQ * 64;
+                const int newMaxMana = std::max(256, readBaseStat(kStatMaxMana) + manaDelta);
+                const int newMana = std::clamp(readBaseStat(kStatMana) + manaDelta, 0, newMaxMana);
+                setAndSendStat(kStatMaxMana, static_cast<uint32_t>(newMaxMana));
+                setAndSendStat(kStatMana, static_cast<uint32_t>(newMana));
+            }
+        }
+
         setAndSendStat(kStatLevel, static_cast<uint32_t>(statsReq.level));
         setAndSendStat(kStatExperience, statsReq.experience);
         if (statsReq.updateExpBounds && g_fnSetUnitStat) {
@@ -1086,9 +1181,90 @@ void __stdcall HookedGameTick(void* pGame) {
     };
 
     if (doTeleport) {
+        auto clearPendingTeleport = []() {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_hasPendingTeleport = false;
+            g_pendingTeleportPreTown = 0;
+            g_pendingTeleportDelayTicks = 0;
+            g_pendingTeleportNudgeX = 0;
+            g_pendingTeleportNudgeY = 0;
+            g_pendingTeleportNudgeHops = 0;
+            g_pendingTeleportToTargetXY = false;
+            g_pendingTeleportTargetX = 0;
+            g_pendingTeleportTargetY = 0;
+            g_pendingTeleportTargetHops = 0;
+            g_pendingTeleportPostSpawnId = -1;
+            g_pendingTeleportPostSpawnX = 0;
+            g_pendingTeleportPostSpawnY = 0;
+        };
+
         if (!g_fnTeleportToLevel) {
+            clearPendingTeleport();
             setPortalResult("Teleport function unavailable.", true);
+        } else if (tpPreTown > 0) {
+            CallTeleportToLevel(g_fnTeleportToLevel, pPlayer, pGame, tpPreTown, 0);
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_pendingTeleportPreTown = 0;
+            g_pendingTeleportDelayTicks = 3;
+        } else if (tpDelayTicks > 0) {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_pendingTeleportDelayTicks = tpDelayTicks - 1;
+        } else if (tpLevel == 0 && tpToTargetXY) {
+            const auto* dynPath = *reinterpret_cast<const uint8_t* const*>(playerBytes + 0x2C);
+            void* pRoom = dynPath ? *reinterpret_cast<void* const*>(dynPath + 0x1C) : nullptr;
+            if (!dynPath) {
+                clearPendingTeleport();
+                setPortalResult("Teleported to " + tpLabel + ".", false);
+            } else {
+                const int curX = static_cast<int>(*reinterpret_cast<const uint16_t*>(dynPath + 0x02));
+                const int curY = static_cast<int>(*reinterpret_cast<const uint16_t*>(dynPath + 0x06));
+                const int dx = tpTargetX - curX;
+                const int dy = tpTargetY - curY;
+                if ((dx * dx + dy * dy >= 100) && tpTargetHops > 0 && g_fnTeleportToXY) {
+                    const int stepX = curX + std::clamp(dx, -35, 35);
+                    const int stepY = curY + std::clamp(dy, -35, 35);
+                    CallTeleportToXY(g_fnTeleportToXY, pGame, pPlayer, stepX, stepY);
+                    std::lock_guard<std::mutex> lock(g_mutex);
+                    g_pendingTeleportTargetHops = tpTargetHops - 1;
+                } else {
+                    clearPendingTeleport();
+                    if (tpPostSpawnId >= 0 && g_fnSpawnMonster && pRoom) {
+                        void* pMon = CallSpawnMonster(
+                            g_fnSpawnMonster, pGame, pRoom, tpPostSpawnX, tpPostSpawnY, tpPostSpawnId);
+                        if (pMon) {
+                            setPortalResult("Teleported to " + tpLabel + " and spawned Diablo on the pentagram.", false);
+                        } else {
+                            setPortalResult("Teleported to " + tpLabel + " (Diablo spawn failed).", true);
+                        }
+                    } else {
+                        setPortalResult("Teleported to " + tpLabel + ".", false);
+                    }
+                }
+            }
+        } else if (tpLevel == 0) {
+            if ((tpNudgeX != 0 || tpNudgeY != 0) && g_fnTeleportToXY) {
+                const auto* dynPath = *reinterpret_cast<const uint8_t* const*>(playerBytes + 0x2C);
+                if (dynPath) {
+                    const int curX = static_cast<int>(*reinterpret_cast<const uint16_t*>(dynPath + 0x02));
+                    const int curY = static_cast<int>(*reinterpret_cast<const uint16_t*>(dynPath + 0x06));
+                    CallTeleportToXY(g_fnTeleportToXY, pGame, pPlayer, curX + tpNudgeX, curY + tpNudgeY);
+                }
+            }
+            if (tpNudgeHops > 1) {
+                std::lock_guard<std::mutex> lock(g_mutex);
+                g_pendingTeleportNudgeHops = tpNudgeHops - 1;
+                g_pendingTeleportDelayTicks = 2;
+            } else {
+                clearPendingTeleport();
+                setPortalResult("Teleported to " + tpLabel + ".", false);
+            }
+        } else if (((tpNudgeX != 0 || tpNudgeY != 0) && tpNudgeHops > 0 || tpToTargetXY) && g_fnTeleportToXY) {
+            CallTeleportToLevel(g_fnTeleportToLevel, pPlayer, pGame, tpLevel, 0);
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_pendingTeleportLevel = 0;
+            g_pendingTeleportDelayTicks = 2;
         } else {
+            clearPendingTeleport();
             CallTeleportToLevel(g_fnTeleportToLevel, pPlayer, pGame, tpLevel, 0);
             setPortalResult("Teleported to " + tpLabel + ".", false);
         }
@@ -1116,7 +1292,8 @@ void __stdcall HookedGameTick(void* pGame) {
                 const int dx = kTargetX - curX;
                 const int dy = kTargetY - curY;
 
-                if ((std::abs(dx) > 250 || std::abs(dy) > 250) && g_fnTeleportToLevel && uberHopsLeft > 0) {
+                const bool inAct5 = (*(clientBytes + 0x1AC) == 4);
+                if ((!inAct5 || std::abs(dx) > 250 || std::abs(dy) > 250) && g_fnTeleportToLevel && uberHopsLeft > 0) {
                     CallTeleportToLevel(g_fnTeleportToLevel, pPlayer, pGame, 109, 0);
                     std::lock_guard<std::mutex> lock(g_mutex);
                     g_pendingUberHopsLeft = uberHopsLeft - 1;
@@ -1183,6 +1360,8 @@ void __stdcall HookedGameTick(void* pGame) {
     if (doSpawnBoss) {
         if (!g_fnSpawnMonster) {
             setPortalResult("SpawnMonster function unavailable.", true);
+        } else if (IsPlayerInTown(playerBytes)) {
+            setPortalResult("Cannot spawn bosses in town.", true);
         } else {
             const auto* dynPath = *reinterpret_cast<const uint8_t* const*>(playerBytes + 0x2C);
             void* pRoom = dynPath ? *reinterpret_cast<void* const*>(dynPath + 0x1C) : nullptr;
@@ -1207,6 +1386,7 @@ void __stdcall HookedGameTick(void* pGame) {
     snap.classId = static_cast<int>(*reinterpret_cast<const uint32_t*>(playerBytes + 0x04));
     snap.currentDifficulty = (currentDiff >= 0 && currentDiff <= 2) ? currentDiff : 0;
     snap.currentAct = static_cast<int>(*(clientBytes + 0x1AC));
+    snap.inTown = IsPlayerInTown(playerBytes);
     snap.strength = readBaseStat(kStatStrength);
     snap.dexterity = readBaseStat(kStatDexterity);
     snap.energy = readBaseStat(kStatEnergy);
@@ -1744,6 +1924,18 @@ void Uninstall(bool processTerminating) {
         g_appliedCbf = 0;
         g_appliedPmh = 0;
         g_hasPendingTeleport = false;
+        g_pendingTeleportPreTown = 0;
+        g_pendingTeleportDelayTicks = 0;
+        g_pendingTeleportNudgeX = 0;
+        g_pendingTeleportNudgeY = 0;
+        g_pendingTeleportNudgeHops = 0;
+        g_pendingTeleportToTargetXY = false;
+        g_pendingTeleportTargetX = 0;
+        g_pendingTeleportTargetY = 0;
+        g_pendingTeleportTargetHops = 0;
+        g_pendingTeleportPostSpawnId = -1;
+        g_pendingTeleportPostSpawnX = 0;
+        g_pendingTeleportPostSpawnY = 0;
         g_pendingUberPortal = false;
         g_pendingUberHopsLeft = 0;
         g_hasPendingSpawnBoss = false;
@@ -2053,10 +2245,32 @@ bool IsSpawnBossSupported() {
            g_directSupported.load(std::memory_order_acquire);
 }
 
-bool QueueTeleportToTown(int townLevelId, const std::string& label) {
+bool QueueTeleportToTown(int townLevelId, const std::string& label, int preTownLevelId) {
     if (!IsPortalsSupported()) return false;
     std::lock_guard<std::mutex> lock(g_mutex);
     g_pendingTeleportLevel = townLevelId;
+    g_pendingTeleportPreTown = preTownLevelId;
+    g_pendingTeleportDelayTicks = 0;
+    g_pendingTeleportNudgeX = (townLevelId == 37) ? -25 : 0;
+    g_pendingTeleportNudgeY = (townLevelId == 37) ? -25 : 0;
+    g_pendingTeleportNudgeHops = (townLevelId == 37) ? 2 : 0;
+    if (townLevelId == 108) {
+        g_pendingTeleportToTargetXY = true;
+        g_pendingTeleportTargetX = 7792;
+        g_pendingTeleportTargetY = 5312;
+        g_pendingTeleportTargetHops = 12;
+        g_pendingTeleportPostSpawnId = 243;
+        g_pendingTeleportPostSpawnX = 7792;
+        g_pendingTeleportPostSpawnY = 5292;
+    } else {
+        g_pendingTeleportToTargetXY = false;
+        g_pendingTeleportTargetX = 0;
+        g_pendingTeleportTargetY = 0;
+        g_pendingTeleportTargetHops = 0;
+        g_pendingTeleportPostSpawnId = -1;
+        g_pendingTeleportPostSpawnX = 0;
+        g_pendingTeleportPostSpawnY = 0;
+    }
     g_pendingTeleportLabel = label;
     g_hasPendingTeleport = true;
     g_lastPortalResult = "Teleporting to " + label + "...";
@@ -2069,7 +2283,7 @@ bool QueueOpenUberPortal(int destLevelId, int tier, const std::string& label) {
     std::lock_guard<std::mutex> lock(g_mutex);
     g_pendingUberLevel = destLevelId;
     g_pendingUberTier = tier;
-    g_pendingUberHopsLeft = 6;
+    g_pendingUberHopsLeft = 8;
     g_pendingUberLabel = label;
     g_pendingUberPortal = true;
     g_lastPortalResult = "Opening " + label + " portal...";

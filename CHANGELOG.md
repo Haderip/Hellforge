@@ -2,6 +2,29 @@
 
 All notable changes to **Hellforge** are documented in this file.
 
+## [1.2.1] - 2026-12-27
+
+### Added
+- **Diablo Pentagram Teleport & Spawn**: Using the **Diablo** Act Boss button now travels to the Chaos Sanctuary pentagram and spawns Diablo directly on it.
+- **Waypoint Direct Teleport (`TP`)**: Added a compact **`TP`** button beside each of the 39 waypoints to teleport straight to that level.
+- **Window Layout Snap Bar**: Added a global **`Layout:`** bar (`Left`, `Right`, `Top Left`, `Bottom Left`, `Top Right`, `Bottom Right`) visible on all tabs to quickly size and snap the menu.
+
+### Changed
+- **Always-On Features**: Removed the **Vanilla / Cheat** mode toggle so all Hellforge features are enabled by default.
+- **Instant-Apply Quests & Waypoints**: Toggling quest/waypoint checkboxes or clicking **All** / **None** / **Select All** / **Clear All** now applies immediately (removed manual **Apply Quests** and **Apply Waypoints** buttons).
+- **Uber Portals from Any Act**: Removed the requirement to already be in Act 5 before opening **Uber Bosses** portals or using **Lucion Desecration Altar (skip boss)**; Hellforge now automatically moves you to Harrogath first.
+- **Portals Tab Polish**:
+  - Enlarged the **Teleport Home** (`Act 1–5 Town`) buttons into a full-width row for fast emergency escapes.
+  - Cleaned up **Act Bosses** and **Areas** button labels by removing parenthetical area suffixes.
+  - Removed the **Direct Teleport** heading/separator and renamed **Temple of the Triune (Vault)** to **Lucion Desecration Altar (skip boss)**.
+  - Removed verbose helper notes under **Direct Teleport** and **Spawn Boss (Near Player)**.
+- **Andariel Teleport**: Added a 2-hop North nudge after entering Catacombs 4 so you land closer to Andariel.
+
+### Fixed
+- **Vitality & Energy Secondary Stats**: Editing **Vitality** or **Energy** in the Character tab now applies class-specific **Life**, **Stamina**, and **Mana** changes immediately.
+- **Area Teleport Color Palettes**: Teleporting to **Areas** (`Cow Level`, `Tristram`, `Abaddon`, `Pit of Acheron`, `Infernal Pit`) now routes through the matching Act town first so the proper Act color palette loads.
+- **Spawn Boss in Town Guard**: Fixed town level detection (`pLevel + 0x1D0`) so **Spawn Boss (Near Player)** buttons properly grey out in town with a `"Leave town to spawn bosses"` note and are blocked server-side.
+
 ## [1.2.0] - 2026-12-27
 
 ### Added

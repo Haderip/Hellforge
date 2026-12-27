@@ -80,7 +80,7 @@ private:
     int m_selectedDesecrationIdx = 0;
     std::vector<int> m_desecrationRollValues;
     char m_outcomeFilter[64]{};
-    bool m_cheatMode = false;
+    bool m_cheatMode = true;
     int m_activeTab = 0; // 0 = Corruption/Desecration, 1 = Roll Item, 2 = Item Spawner, 3 = Character, 4 = Portals
     bool m_lockCorruption = true;
     bool m_unlockValues = false;
