@@ -2,6 +2,7 @@
 #include "config/CorruptionConfig.h"
 #include "config/ItemCreatorConfig.h"
 #include "config/ItemSpawnerConfig.h"
+#include "config/CharacterConfig.h"
 #include "core/Logger.h"
 #include "core/Paths.h"
 #include "overlay/Overlay.h"
@@ -69,7 +70,7 @@ DWORD WINAPI WorkerThreadMain(LPVOID /*param*/) {
 
     {
         std::ostringstream banner;
-        banner << "=== Hellforge v0.6.0 started | Arch: Win32/x86"
+        banner << "=== Hellforge v1.1.0 started | Arch: Win32/x86"
                << " | ptr=" << sizeof(void*) << "B"
                << " | PID=" << ::GetCurrentProcessId()
                << " ===";
@@ -86,6 +87,7 @@ DWORD WINAPI WorkerThreadMain(LPVOID /*param*/) {
     const std::filesystem::path corruptionConfigPath = configDir / "corruption_pools.json";
     const std::filesystem::path itemCreatorConfigPath = configDir / "item_creator.json";
     const std::filesystem::path itemSpawnerConfigPath = configDir / "item_spawner.json";
+    const std::filesystem::path characterConfigPath = configDir / "character_data.json";
 
     const pd2dev::AddressLoadResult addressResult = pd2dev::LoadAddressConfig(addressConfigPath);
     if (addressResult.ok) {
@@ -148,10 +150,21 @@ DWORD WINAPI WorkerThreadMain(LPVOID /*param*/) {
         log.Error("Item spawner config load failed: " + itemSpawnerResult.error);
     }
 
+    const pd2dev::CharacterLoadResult characterResult = pd2dev::LoadCharacterConfig(characterConfigPath);
+    if (characterResult.ok) {
+        std::ostringstream oss;
+        oss << "Loaded character config: classes=" << characterResult.data.classes.size()
+            << ", exp_levels=" << characterResult.data.experienceTable.size() << ".";
+        log.Info(oss.str());
+    } else {
+        log.Error("Character config load failed: " + characterResult.error);
+    }
+
     pd2dev::Overlay overlay;
     overlay.Configure(corruptionConfigPath, corruptionResult);
     overlay.ConfigureItemCreator(itemCreatorConfigPath, itemCreatorResult);
     overlay.ConfigureItemSpawner(itemSpawnerResult);
+    overlay.ConfigureCharacter(characterResult);
 
     if (pd2dev::OnlineBlockHook::Install()) {
         log.Info("Online block hook active (PD2 ONLINE button disabled).");

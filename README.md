@@ -23,6 +23,10 @@
   - Uses real in-game item names from `patchstring.tbl`.
   - Supports **Single (1)** or **Full Stack** drops for stackable items.
   - Cheat mode allows editing and unlocking rolls on uniques and sets.
+- **Character**
+  - **Stats/Skills**: Vanilla **Respec Character** button (same as Akara / Token of Absolution). Cheat mode unlocks live-synced editors for Strength, Dexterity, Energy, Vitality, Level, Experience (`current / level_max / lvl99_max`, overflow-clamped), unused stat/skill points, and a 3-tab mini skill tree in in-game order (adding missing skills automatically via `D2Common#10008`).
+  - **Quests** *(Cheat)*: Normal / Nightmare / Hell checklist in a compact 5-column layout, **Complete All (Diff)** / **Complete All (All Diffs)** buttons with difficulty progression unlock, and **Quest Rewards** buttons (`Den`, `Radament`, `Golden Bird`, `Lam Esen`, `Izual`, `Anya`, and `Grant All (1 Diff)`) capped at 3 uses (`N/NM/H` badges) with an **Unlock** toggle.
+  - **Waypoints** *(Cheat)*: 5-column selector for all 39 waypoints across Normal, Nightmare, and Hell with **Select All / Clear All** and per-Act **All** buttons.
 - **Title-Screen Safety**
   - Automatically disables the **PD2 ONLINE** button (`D2Win#10098`) and blocks its click handler (`D2Launch+0x19980`) while `Hellforge.dll` is loaded.
 

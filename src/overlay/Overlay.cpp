@@ -132,6 +132,19 @@ void Overlay::ConfigureItemSpawner(const ItemSpawnerLoadResult& itemSpawnerResul
     SyncSpawnerModValues();
 }
 
+void Overlay::ConfigureCharacter(const CharacterLoadResult& characterResult) {
+    m_hasCharCfg = characterResult.ok;
+    if (characterResult.ok) {
+        m_charCfg = characterResult.data;
+        m_charCfgStatusMsg = "Loaded successfully.";
+    } else {
+        m_charCfg = {};
+        m_charCfgStatusMsg = characterResult.error;
+    }
+    m_charSyncedOnce = false;
+    m_charSkillEdits.clear();
+}
+
 void Overlay::SyncSpawnerModValues() {
     m_spawnerModValues.clear();
     m_spawnerModValues2.clear();
@@ -636,7 +649,7 @@ void Overlay::RenderDevInspectorWindow() {
     // Custom gothic tab strip
     const float tabAvail = ImGui::GetContentRegionAvail().x;
     const float tabGap = 6.0f;
-    const float tabW = (tabAvail - tabGap * 2.0f) / 3.0f;
+    const float tabW = (tabAvail - tabGap * 3.0f) / 4.0f;
     if (m_theme.DrawGothicTab("Corruption Selector", m_activeTab == 0, tabW)) {
         m_activeTab = 0;
     }
@@ -647,6 +660,11 @@ void Overlay::RenderDevInspectorWindow() {
     ImGui::SameLine(0.0f, tabGap);
     if (m_theme.DrawGothicTab("Item Spawner", m_activeTab == 2, tabW)) {
         m_activeTab = 2;
+    }
+    ImGui::SameLine(0.0f, tabGap);
+    if (m_theme.DrawGothicTab("Character", m_activeTab == 3, tabW)) {
+        m_activeTab = 3;
+        SyncCharacterFromSnapshot(false);
     }
     ImGui::Spacing();
     ImGui::Separator();
@@ -917,6 +935,8 @@ void Overlay::RenderDevInspectorWindow() {
         RenderRollItemTab();
     } else if (m_activeTab == 2) {
         RenderItemSpawnerTab();
+    } else if (m_activeTab == 3) {
+        RenderCharacterTab();
     }
 
     ImGui::End();
@@ -2083,6 +2103,588 @@ void Overlay::RenderItemSpawnerTab() {
         ImGui::PopStyleColor(2);
 
         ImGui::EndTable();
+    }
+}
+
+void Overlay::SyncCharacterFromSnapshot(bool forceAll) {
+    const CorruptionHook::CharacterSnapshot snap = CorruptionHook::GetCharacterSnapshot();
+    if (!snap.inGame) {
+        return;
+    }
+    if (!forceAll && m_charSyncedOnce) {
+        return;
+    }
+    m_charSyncedOnce = true;
+    m_charStr = snap.strength;
+    m_charDex = snap.dexterity;
+    m_charEnr = snap.energy;
+    m_charVit = snap.vitality;
+    m_charLevel = snap.level;
+    m_charExp = snap.experience;
+    m_charStatPts = snap.statPoints;
+    m_charSkillPts = snap.skillPoints;
+    m_charQuestDiff = snap.currentDifficulty;
+    m_charQuests = snap.quests;
+    m_charWpDiff = snap.currentDifficulty;
+    m_charWaypoints = snap.waypoints;
+    m_charSkillEdits.clear();
+    for (const auto& kv : snap.skills) {
+        m_charSkillEdits[kv.first] = kv.second;
+    }
+    m_lastCharSnap = snap;
+}
+
+void Overlay::RenderCharacterTab() {
+    const CorruptionHook::CharacterSnapshot snap = CorruptionHook::GetCharacterSnapshot();
+    if (!snap.inGame) {
+        m_charSyncedOnce = false;
+        ImGui::Spacing();
+        ImGui::TextDisabled("Enter a single-player game to view or edit your character.");
+        return;
+    }
+    if (!m_charSyncedOnce) {
+        SyncCharacterFromSnapshot(true);
+    } else if (!ImGui::IsAnyItemActive()) {
+        // Live-update individual fields whenever they change in-game
+        if (snap.strength != m_lastCharSnap.strength) m_charStr = snap.strength;
+        if (snap.dexterity != m_lastCharSnap.dexterity) m_charDex = snap.dexterity;
+        if (snap.energy != m_lastCharSnap.energy) m_charEnr = snap.energy;
+        if (snap.vitality != m_lastCharSnap.vitality) m_charVit = snap.vitality;
+        if (snap.level != m_lastCharSnap.level) m_charLevel = snap.level;
+        if (snap.experience != m_lastCharSnap.experience) {
+            m_charExp = snap.experience;
+        }
+        if (snap.statPoints != m_lastCharSnap.statPoints) m_charStatPts = snap.statPoints;
+        if (snap.skillPoints != m_lastCharSnap.skillPoints) m_charSkillPts = snap.skillPoints;
+        if (snap.skills != m_lastCharSnap.skills) {
+            for (const auto& kv : snap.skills) {
+                m_charSkillEdits[kv.first] = kv.second;
+            }
+        }
+        for (int d = 0; d < 3; ++d) {
+            if (snap.quests[static_cast<std::size_t>(d)] != m_lastCharSnap.quests[static_cast<std::size_t>(d)]) {
+                m_charQuests[static_cast<std::size_t>(d)] = snap.quests[static_cast<std::size_t>(d)];
+            }
+            if (snap.waypoints[static_cast<std::size_t>(d)] != m_lastCharSnap.waypoints[static_cast<std::size_t>(d)]) {
+                m_charWaypoints[static_cast<std::size_t>(d)] = snap.waypoints[static_cast<std::size_t>(d)];
+            }
+        }
+        m_lastCharSnap = snap;
+    }
+
+    static const char* kClassNames[7] = {
+        "Amazon", "Sorceress", "Necromancer", "Paladin", "Barbarian", "Druid", "Assassin"
+    };
+    static const char* kDiffNames[3] = {"Normal", "Nightmare", "Hell"};
+    const char* className = (snap.classId >= 0 && snap.classId < 7) ? kClassNames[snap.classId] : "Unknown";
+    const char* diffName = (snap.currentDifficulty >= 0 && snap.currentDifficulty < 3) ? kDiffNames[snap.currentDifficulty] : "Normal";
+
+    ImGui::Text("%s  |  Level %d  |  Current Difficulty: %s", className, snap.level, diffName);
+    ImGui::SameLine();
+    if (ImGui::SmallButton("Refresh from Character")) {
+        SyncCharacterFromSnapshot(true);
+    }
+    ImGui::Spacing();
+
+    // Sub-section buttons
+    const float subGap = 6.0f;
+    const float subW = (ImGui::GetContentRegionAvail().x - subGap * 2.0f) / 3.0f;
+    if (m_theme.DrawGothicTab("Stats/Skills", m_charSubTab == 0, subW)) {
+        m_charSubTab = 0;
+    }
+    ImGui::SameLine(0.0f, subGap);
+    if (m_theme.DrawGothicTab("Quests", m_charSubTab == 1, subW)) {
+        m_charSubTab = 1;
+    }
+    ImGui::SameLine(0.0f, subGap);
+    if (m_theme.DrawGothicTab("Waypoints", m_charSubTab == 2, subW)) {
+        m_charSubTab = 2;
+    }
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    const float bottomReserve = 30.0f;
+    const float bodyHeight = ImGui::GetContentRegionAvail().y - bottomReserve;
+
+    if (ImGui::BeginChild("CharacterTabBody", ImVec2(0.0f, bodyHeight > 120.0f ? bodyHeight : 120.0f), false)) {
+        if (m_charSubTab == 0) {
+            // === STATS / SKILLS (vertical 2-column split) ===
+            if (ImGui::BeginTable("CharStatsSkillsSplit", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp)) {
+                ImGui::TableSetupColumn("Attributes", ImGuiTableColumnFlags_WidthStretch, 0.36f);
+                ImGui::TableSetupColumn("Skills", ImGuiTableColumnFlags_WidthStretch, 0.64f);
+                ImGui::TableNextRow();
+
+                // Left column: Respec + Attributes
+                ImGui::TableSetColumnIndex(0);
+                const bool canRespec = CorruptionHook::IsRespecSupported();
+                if (!canRespec) {
+                    ImGui::BeginDisabled();
+                }
+                if (m_theme.DrawPrimaryButton("Respec Character (Akara / Token)")) {
+                    CorruptionHook::QueueRespec();
+                }
+                if (!canRespec) {
+                    ImGui::EndDisabled();
+                    ImGui::TextDisabled("Respec unavailable for this D2Game.dll.");
+                } else {
+                    ImGui::TextDisabled("Resets allocated stats & skills.");
+                }
+
+                ImGui::Spacing();
+                ImGui::Separator();
+                ImGui::Spacing();
+
+                ImGui::BeginDisabled(!m_cheatMode);
+                ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Character Attributes");
+                if (!m_cheatMode) {
+                    ImGui::SameLine();
+                    ImGui::TextDisabled("(Cheat)");
+                }
+
+                ImGui::PushItemWidth(135.0f);
+                ImGui::InputInt("Strength", &m_charStr);
+                ImGui::InputInt("Dexterity", &m_charDex);
+                ImGui::InputInt("Energy", &m_charEnr);
+                ImGui::InputInt("Vitality", &m_charVit);
+                ImGui::Spacing();
+
+                const int prevLevel = m_charLevel;
+                if (ImGui::InputInt("Level", &m_charLevel)) {
+                    if (m_charLevel < 1) m_charLevel = 1;
+                    if (m_charLevel > 99) m_charLevel = 99;
+                    if (m_charLevel != prevLevel && m_hasCharCfg &&
+                        static_cast<std::size_t>(m_charLevel - 1) < m_charCfg.experienceTable.size()) {
+                        m_charExp = m_charCfg.experienceTable[static_cast<std::size_t>(m_charLevel - 1)];
+                    }
+                }
+
+                // Experience display: current / max for current level / max at level 99
+                uint32_t lvlMaxExp = 0;
+                uint32_t max99Exp = 0;
+                if (m_hasCharCfg && m_charCfg.experienceTable.size() >= 99) {
+                    const int lvlIdx = (m_charLevel < 99) ? m_charLevel : 98;
+                    lvlMaxExp = m_charCfg.experienceTable[static_cast<std::size_t>(lvlIdx)];
+                    max99Exp = m_charCfg.experienceTable[98];
+                }
+                if (ImGui::InputScalar("Experience", ImGuiDataType_U64, &m_charExp)) {
+                    if (max99Exp > 0 && m_charExp > static_cast<uint64_t>(max99Exp)) {
+                        m_charExp = static_cast<uint64_t>(max99Exp);
+                    }
+                    if (m_hasCharCfg && m_charCfg.experienceTable.size() >= 99) {
+                        int newLvl = 1;
+                        for (int i = 0; i < 99; ++i) {
+                            if (m_charExp >= m_charCfg.experienceTable[static_cast<std::size_t>(i)]) {
+                                newLvl = i + 1;
+                            } else {
+                                break;
+                            }
+                        }
+                        m_charLevel = newLvl;
+                        const int lvlIdx = (m_charLevel < 99) ? m_charLevel : 98;
+                        lvlMaxExp = m_charCfg.experienceTable[static_cast<std::size_t>(lvlIdx)];
+                    }
+                }
+                ImGui::TextDisabled("XP: %u / %u / %u", static_cast<uint32_t>(m_charExp), lvlMaxExp, max99Exp);
+                ImGui::Spacing();
+
+                ImGui::InputInt("Unused Stat Pts", &m_charStatPts);
+                ImGui::InputInt("Unused Skill Pts", &m_charSkillPts);
+                ImGui::PopItemWidth();
+
+                if (m_charStr < 0) m_charStr = 0;
+                if (m_charDex < 0) m_charDex = 0;
+                if (m_charEnr < 0) m_charEnr = 0;
+                if (m_charVit < 0) m_charVit = 0;
+                if (m_charStatPts < 0) m_charStatPts = 0;
+                if (m_charSkillPts < 0) m_charSkillPts = 0;
+                if (m_charLevel < 1) m_charLevel = 1;
+                if (m_charLevel > 99) m_charLevel = 99;
+
+                ImGui::Spacing();
+                if (m_theme.DrawPrimaryButton("Apply Stats")) {
+                    CorruptionHook::CharacterStatsRequest req;
+                    req.strength = m_charStr;
+                    req.dexterity = m_charDex;
+                    req.energy = m_charEnr;
+                    req.vitality = m_charVit;
+                    req.level = m_charLevel;
+                    req.experience = static_cast<uint32_t>(m_charExp);
+                    req.statPoints = m_charStatPts;
+                    req.skillPoints = m_charSkillPts;
+                    if (m_hasCharCfg && m_charCfg.experienceTable.size() >= 99) {
+                        req.updateExpBounds = true;
+                        req.lastExp = m_charCfg.experienceTable[static_cast<std::size_t>(m_charLevel - 1)];
+                        req.nextExp = (m_charLevel < 99)
+                            ? m_charCfg.experienceTable[static_cast<std::size_t>(m_charLevel)]
+                            : m_charCfg.experienceTable[98];
+                    }
+                    CorruptionHook::QueueApplyStats(req);
+                }
+                ImGui::EndDisabled();
+
+                // Right column: Mini Skill Tree
+                ImGui::TableSetColumnIndex(1);
+                ImGui::BeginDisabled(!m_cheatMode);
+                ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Skill Tree");
+                if (!m_cheatMode) {
+                    ImGui::SameLine();
+                    ImGui::TextDisabled("(Cheat)");
+                }
+                const CharacterClassDef* clsDef = nullptr;
+                if (m_hasCharCfg) {
+                    for (const auto& c : m_charCfg.classes) {
+                        if (c.id == snap.classId) {
+                            clsDef = &c;
+                            break;
+                        }
+                    }
+                }
+                if (!clsDef) {
+                    ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f),
+                        "Character skill data not loaded: %s", m_charCfgStatusMsg.c_str());
+                } else {
+                    if (ImGui::BeginTabBar("CharSkillTrees")) {
+                        // In-game D2 orders skill tree tabs bottom-to-top (page 3, page 2, page 1)
+                        for (int p = 3; p >= 1; --p) {
+                            const char* treeName = (static_cast<std::size_t>(p - 1) < clsDef->tabNames.size())
+                                ? clsDef->tabNames[static_cast<std::size_t>(p - 1)].c_str()
+                                : "Tree";
+                            if (ImGui::BeginTabItem(treeName)) {
+                                if (ImGui::BeginTable("SkillTreeGrid", 3,
+                                    ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingStretchSame)) {
+                                    for (int r = 1; r <= 6; ++r) {
+                                        ImGui::TableNextRow();
+                                        for (int c = 1; c <= 3; ++c) {
+                                            ImGui::TableSetColumnIndex(c - 1);
+                                            bool found = false;
+                                            for (const auto& sk : clsDef->skills) {
+                                                if (sk.page == p && sk.row == r && sk.col == c) {
+                                                    found = true;
+                                                    int& val = m_charSkillEdits[sk.id];
+                                                    ImGui::PushID(sk.id);
+                                                    ImGui::TextUnformatted(sk.name.c_str());
+                                                    ImGui::PushItemWidth(74.0f);
+                                                    if (ImGui::InputInt("##lvl", &val, 1, 5)) {
+                                                        if (val < 0) val = 0;
+                                                        if (val > 99) val = 99;
+                                                    }
+                                                    ImGui::PopItemWidth();
+                                                    ImGui::PopID();
+                                                }
+                                            }
+                                            if (!found) {
+                                                ImGui::Dummy(ImVec2(0.0f, 32.0f));
+                                            }
+                                        }
+                                    }
+                                    ImGui::EndTable();
+                                }
+                                ImGui::EndTabItem();
+                            }
+                        }
+                        ImGui::EndTabBar();
+                    }
+                    ImGui::Spacing();
+                    if (m_theme.DrawPrimaryButton("Apply Skills")) {
+                        std::vector<std::pair<int, int>> out;
+                        out.reserve(clsDef->skills.size());
+                        for (const auto& sk : clsDef->skills) {
+                            auto it = m_charSkillEdits.find(sk.id);
+                            const int val = (it != m_charSkillEdits.end()) ? it->second : 0;
+                            out.emplace_back(sk.id, val);
+                        }
+                        CorruptionHook::QueueApplySkills(out);
+                    }
+                }
+                ImGui::EndDisabled();
+
+                ImGui::EndTable();
+            }
+        } else if (m_charSubTab == 1) {
+            // === QUESTS (compact 5-column layout, fits default GUI size) ===
+            ImGui::BeginDisabled(!m_cheatMode);
+            ImGui::TextUnformatted("Diff:");
+            ImGui::SameLine();
+            for (int d = 0; d < 3; ++d) {
+                if (d > 0) ImGui::SameLine();
+                if (ImGui::RadioButton(kDiffNames[d], m_charQuestDiff == d)) {
+                    m_charQuestDiff = d;
+                }
+            }
+            if (m_charQuestDiff == snap.currentDifficulty) {
+                ImGui::SameLine();
+                ImGui::TextDisabled("(cur)");
+            }
+            static constexpr int kAllQuestIds[] = {
+                1, 2, 3, 4, 5, 6, 7,
+                9, 10, 11, 12, 13, 14, 15,
+                17, 18, 19, 20, 21, 22, 23,
+                25, 26, 27, 28,
+                35, 36, 37, 38, 39, 40
+            };
+            auto& qbits = m_charQuests[static_cast<std::size_t>(m_charQuestDiff)];
+            ImGui::SameLine(0.0f, 12.0f);
+            if (ImGui::SmallButton("Apply Quests")) {
+                CorruptionHook::QueueApplyQuests(m_charQuestDiff, qbits);
+            }
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Complete All (Diff)")) {
+                for (int qid : kAllQuestIds) {
+                    qbits[qid] = true;
+                }
+                CorruptionHook::QueueCompleteAllQuests(m_charQuestDiff);
+            }
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Complete All (All Diffs)")) {
+                for (int d = 0; d < 3; ++d) {
+                    for (int qid : kAllQuestIds) {
+                        m_charQuests[static_cast<std::size_t>(d)][qid] = true;
+                    }
+                }
+                CorruptionHook::QueueCompleteAllQuests(-1);
+            }
+            if (!m_cheatMode) {
+                ImGui::SameLine();
+                ImGui::TextDisabled("(Cheat)");
+            }
+            ImGui::Spacing();
+
+            struct QuestEntry { int id; const char* name; };
+            struct ActQuests { const char* title; const QuestEntry* items; int count; };
+            static const QuestEntry kAct1[] = {
+                {1, "Den of Evil"}, {2, "Burial Grounds"}, {3, "Tools of Trade"},
+                {4, "Search for Cain"}, {5, "Forgotten Tower"}, {6, "Andariel (A1)"},
+            };
+            static const QuestEntry kAct2[] = {
+                {9, "Radament"}, {10, "Horadric Staff"}, {11, "Tainted Sun"},
+                {12, "Arcane Sanct."}, {13, "The Summoner"}, {14, "Duriel (A2)"},
+            };
+            static const QuestEntry kAct3[] = {
+                {17, "Lam Esen"}, {18, "Khalim's Will"}, {19, "Gidbinn"},
+                {20, "Golden Bird"}, {21, "Travincal"}, {22, "Mephisto (A3)"},
+            };
+            static const QuestEntry kAct4[] = {
+                {25, "Izual"}, {26, "Diablo (A4)"}, {27, "Hell's Forge"},
+            };
+            static const QuestEntry kAct5[] = {
+                {35, "Shenk (A5Q1)"}, {36, "Mt. Arreat"}, {37, "Anya (Ice)"},
+                {38, "Nihlathak"}, {39, "Ancients"}, {40, "Baal (A5)"},
+            };
+            static const ActQuests kActs[5] = {
+                {"Act 1", kAct1, 6}, {"Act 2", kAct2, 6}, {"Act 3", kAct3, 6},
+                {"Act 4", kAct4, 3}, {"Act 5", kAct5, 6},
+            };
+
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(4.0f, 3.0f));
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(3.0f, 2.0f));
+
+            auto drawActBlock = [&](int a) {
+                ImGui::PushID(a);
+                ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "%s", kActs[a].title);
+                ImGui::SameLine();
+                if (ImGui::SmallButton("All")) {
+                    for (int i = 0; i < kActs[a].count; ++i) qbits[kActs[a].items[i].id] = true;
+                }
+                ImGui::SameLine();
+                if (ImGui::SmallButton("None")) {
+                    for (int i = 0; i < kActs[a].count; ++i) qbits[kActs[a].items[i].id] = false;
+                }
+                for (int i = 0; i < kActs[a].count; ++i) {
+                    ImGui::Checkbox(kActs[a].items[i].name, &qbits[kActs[a].items[i].id]);
+                }
+                ImGui::Spacing();
+                ImGui::PopID();
+            };
+
+            auto drawRewardButton = [&](const char* label, int idx, CorruptionHook::QuestRewardType type) {
+                const int count = m_questRewardRedeems[static_cast<std::size_t>(idx)];
+                const bool maxed = (!m_unlockQuestRewards && count >= 3);
+                ImGui::BeginDisabled(maxed || !m_cheatMode);
+                const float btnW = ImGui::GetContentRegionAvail().x;
+                const ImVec2 btnPos = ImGui::GetCursorScreenPos();
+                const float btnH = ImGui::GetFrameHeight() + 2.0f;
+                ImGui::PushID(idx + 500);
+                // Render button with empty label so we can draw left-aligned text + right-aligned N/NM/H badges
+                if (ImGui::Button("##rwd", ImVec2(btnW, btnH))) {
+                    if (m_questRewardRedeems[static_cast<std::size_t>(idx)] < 3 || m_unlockQuestRewards) {
+                        if (m_questRewardRedeems[static_cast<std::size_t>(idx)] < 3) {
+                            ++m_questRewardRedeems[static_cast<std::size_t>(idx)];
+                        }
+                        CorruptionHook::QueueGrantQuestReward(type);
+                    }
+                }
+                ImGui::PopID();
+                ImDrawList* dl = ImGui::GetWindowDrawList();
+                const float textY = btnPos.y + (btnH - ImGui::GetFontSize()) * 0.5f;
+                const ImU32 labelCol = ImGui::GetColorU32((maxed || !m_cheatMode) ? ImGuiCol_TextDisabled : ImGuiCol_Text);
+                dl->AddText(ImVec2(btnPos.x + 6.0f, textY), labelCol, label);
+
+                // Right-corner N/NM/H badges (red until redeemed, green once redeemed)
+                const ImU32 greenCol = IM_COL32(75, 220, 95, 255);
+                const ImU32 redCol = IM_COL32(225, 70, 70, 255);
+                const ImU32 slashCol = IM_COL32(150, 150, 150, 255);
+                const char* tags[3] = {"N", "NM", "H"};
+                float totalW = ImGui::CalcTextSize("N/NM/H").x;
+                float bx = btnPos.x + btnW - totalW - 5.0f;
+                for (int t = 0; t < 3; ++t) {
+                    if (t > 0) {
+                        dl->AddText(ImVec2(bx, textY), slashCol, "/");
+                        bx += ImGui::CalcTextSize("/").x;
+                    }
+                    dl->AddText(ImVec2(bx, textY), (count > t) ? greenCol : redCol, tags[t]);
+                    bx += ImGui::CalcTextSize(tags[t]).x;
+                }
+                ImGui::EndDisabled();
+            };
+
+            if (ImGui::BeginTable("Quests5ColLayout", 5, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp)) {
+                ImGui::TableSetupColumn("A1", ImGuiTableColumnFlags_WidthStretch, 0.17f);
+                ImGui::TableSetupColumn("A2", ImGuiTableColumnFlags_WidthStretch, 0.17f);
+                ImGui::TableSetupColumn("A3", ImGuiTableColumnFlags_WidthStretch, 0.17f);
+                ImGui::TableSetupColumn("A4A5", ImGuiTableColumnFlags_WidthStretch, 0.19f);
+                ImGui::TableSetupColumn("Rewards", ImGuiTableColumnFlags_WidthStretch, 0.30f);
+                ImGui::TableNextRow();
+
+                ImGui::TableSetColumnIndex(0);
+                drawActBlock(0); // Act 1
+
+                ImGui::TableSetColumnIndex(1);
+                drawActBlock(1); // Act 2
+
+                ImGui::TableSetColumnIndex(2);
+                drawActBlock(2); // Act 3
+
+                ImGui::TableSetColumnIndex(3);
+                drawActBlock(3); // Act 4
+                drawActBlock(4); // Act 5
+
+                ImGui::TableSetColumnIndex(4);
+                ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Quest Rewards");
+                ImGui::SameLine();
+                ImGui::Checkbox("Unlock", &m_unlockQuestRewards);
+                drawRewardButton("Den (+1 Skill)", 0, CorruptionHook::QuestRewardType::DenSkill);
+                drawRewardButton("Radament (+1 Skill)", 1, CorruptionHook::QuestRewardType::RadamentSkill);
+                drawRewardButton("Golden Bird (+20 HP)", 2, CorruptionHook::QuestRewardType::GoldenBirdLife);
+                drawRewardButton("Lam Esen (+5 Stats)", 3, CorruptionHook::QuestRewardType::LamEsenStats);
+                drawRewardButton("Izual (+2 Skills)", 4, CorruptionHook::QuestRewardType::IzualSkills);
+                drawRewardButton("Anya (+10 All Res)", 5, CorruptionHook::QuestRewardType::AnyaResist);
+                ImGui::Spacing();
+                bool allMaxed = true;
+                for (int r = 0; r < 6; ++r) {
+                    if (m_questRewardRedeems[static_cast<std::size_t>(r)] < 3) {
+                        allMaxed = false;
+                        break;
+                    }
+                }
+                ImGui::BeginDisabled((!m_unlockQuestRewards && allMaxed) || !m_cheatMode);
+                if (m_theme.DrawPrimaryButton("Grant All (1 Diff)")) {
+                    for (int r = 0; r < 6; ++r) {
+                        if (m_questRewardRedeems[static_cast<std::size_t>(r)] < 3) {
+                            ++m_questRewardRedeems[static_cast<std::size_t>(r)];
+                        }
+                    }
+                    CorruptionHook::QueueGrantQuestReward(CorruptionHook::QuestRewardType::AllOneDifficulty);
+                }
+                ImGui::EndDisabled();
+                ImGui::EndTable();
+            }
+
+            ImGui::PopStyleVar(2);
+            ImGui::EndDisabled();
+        } else if (m_charSubTab == 2) {
+            // === WAYPOINTS (5-column layout, greyed out in Vanilla) ===
+            ImGui::BeginDisabled(!m_cheatMode);
+            ImGui::TextUnformatted("Difficulty:");
+            ImGui::SameLine();
+            for (int d = 0; d < 3; ++d) {
+                if (d > 0) ImGui::SameLine();
+                if (ImGui::RadioButton(kDiffNames[d], m_charWpDiff == d)) {
+                    m_charWpDiff = d;
+                }
+            }
+            if (m_charWpDiff == snap.currentDifficulty) {
+                ImGui::SameLine();
+                ImGui::TextDisabled("(current)");
+            }
+            uint64_t& wpMask = m_charWaypoints[static_cast<std::size_t>(m_charWpDiff)];
+            ImGui::SameLine(0.0f, 16.0f);
+            if (ImGui::SmallButton("Select All")) {
+                wpMask = (1ULL << 39) - 1ULL;
+            }
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Clear All")) {
+                wpMask = 0;
+            }
+            if (!m_cheatMode) {
+                ImGui::SameLine();
+                ImGui::TextDisabled("(Cheat mode only)");
+            }
+            ImGui::Spacing();
+
+            static const char* kWpNames[39] = {
+                // Act 1 (0..8)
+                "Rogue Encamp.", "Cold Plains", "Stony Field", "Dark Wood", "Black Marsh",
+                "Outer Cloister", "Jail Lvl 1", "Inner Cloister", "Catacombs Lvl 2",
+                // Act 2 (9..17)
+                "Lut Gholein", "Sewers Lvl 2", "Dry Hills", "Halls of Dead 2",
+                "Far Oasis", "Lost City", "Palace Cellar 1", "Arcane Sanct.", "Canyon of Magi",
+                // Act 3 (18..26)
+                "Kurast Docks", "Spider Forest", "Great Marsh", "Flayer Jungle", "Lower Kurast",
+                "Kurast Bazaar", "Upper Kurast", "Travincal", "Durance Lvl 2",
+                // Act 4 (27..29)
+                "Pandemonium", "City of Damned", "River of Flame",
+                // Act 5 (30..38)
+                "Harrogath", "Frigid Highl.", "Arreat Plateau", "Crystalline P.",
+                "Halls of Pain", "Glacial Trail", "Frozen Tundra", "Ancients' Way", "Worldstone 2",
+            };
+            struct ActWpRange { const char* title; int start; int count; };
+            static const ActWpRange kWpActs[5] = {
+                {"Act 1", 0, 9}, {"Act 2", 9, 9}, {"Act 3", 18, 9},
+                {"Act 4", 27, 3}, {"Act 5", 30, 9},
+            };
+
+            if (ImGui::BeginTable("WaypointsGrid5Col", 5, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame)) {
+                ImGui::TableNextRow();
+                for (int a = 0; a < 5; ++a) {
+                    ImGui::TableSetColumnIndex(a);
+                    ImGui::PushID(a + 100);
+                    ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "%s", kWpActs[a].title);
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton("All")) {
+                        for (int i = 0; i < kWpActs[a].count; ++i) {
+                            wpMask |= (1ULL << (kWpActs[a].start + i));
+                        }
+                    }
+                    for (int i = 0; i < kWpActs[a].count; ++i) {
+                        const int bit = kWpActs[a].start + i;
+                        bool checked = ((wpMask >> bit) & 1ULL) != 0ULL;
+                        if (ImGui::Checkbox(kWpNames[bit], &checked)) {
+                            if (checked) wpMask |= (1ULL << bit);
+                            else wpMask &= ~(1ULL << bit);
+                        }
+                    }
+                    ImGui::PopID();
+                }
+                ImGui::EndTable();
+            }
+
+            ImGui::Spacing();
+            if (m_theme.DrawPrimaryButton("Apply Waypoints")) {
+                CorruptionHook::QueueApplyWaypoints(m_charWpDiff, wpMask);
+            }
+            ImGui::EndDisabled();
+        }
+    }
+    ImGui::EndChild();
+
+    ImGui::Separator();
+    const std::string lastCharMsg = CorruptionHook::GetLastCharacterResult();
+    if (!lastCharMsg.empty()) {
+        const bool isErr = CorruptionHook::IsLastCharacterError();
+        ImGui::TextColored(
+            isErr ? ImVec4(1.0f, 0.35f, 0.35f, 1.0f) : ImVec4(0.35f, 0.90f, 0.45f, 1.0f),
+            "%s", lastCharMsg.c_str());
     }
 }
 

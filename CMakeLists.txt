@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(Hellforge VERSION 0.6.0 LANGUAGES C CXX)
+project(Hellforge VERSION 1.1.0 LANGUAGES C CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "Hellforge MUST be configured for Win32 (x86 / 32-bit). Run build.bat or configure from an x86 MSVC Developer Prompt.")
@@ -60,6 +60,7 @@ add_library(Hellforge SHARED
     src/config/CorruptionConfig.cpp
     src/config/ItemCreatorConfig.cpp
     src/config/ItemSpawnerConfig.cpp
+    src/config/CharacterConfig.cpp
     src/config/AddressConfig.cpp
     src/overlay/Overlay.cpp
     src/overlay/RenderHook.cpp

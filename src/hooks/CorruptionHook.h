@@ -1,6 +1,9 @@
 #pragma once
 
+#include <array>
+#include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace pd2dev::CorruptionHook {
@@ -52,6 +55,47 @@ struct ItemRollRequest {
     std::vector<ItemModApply> extraMods;
 };
 
+enum class QuestRewardType {
+    DenSkill = 0,     // +1 Skill Point
+    RadamentSkill,    // +1 Skill Point
+    GoldenBirdLife,   // +20 Max Life
+    LamEsenStats,     // +5 Stat Points
+    IzualSkills,      // +2 Skill Points
+    AnyaResist,       // +10 All Resistances
+    AllOneDifficulty, // All of the above once
+};
+
+struct CharacterSnapshot {
+    bool inGame = false;
+    int classId = -1;
+    int currentDifficulty = 0; // 0=Normal, 1=Nightmare, 2=Hell
+    int strength = 0;
+    int dexterity = 0;
+    int energy = 0;
+    int vitality = 0;
+    int level = 1;
+    uint32_t experience = 0;
+    int statPoints = 0;
+    int skillPoints = 0;
+    std::vector<std::pair<int, int>> skills; // (skillId, baseLevel)
+    std::array<std::array<bool, 42>, 3> quests{};
+    std::array<uint64_t, 3> waypoints{};
+};
+
+struct CharacterStatsRequest {
+    int strength = 0;
+    int dexterity = 0;
+    int energy = 0;
+    int vitality = 0;
+    int level = 1;
+    uint32_t experience = 0;
+    int statPoints = 0;
+    int skillPoints = 0;
+    bool updateExpBounds = false;
+    uint32_t lastExp = 0;
+    uint32_t nextExp = 0;
+};
+
 // Resolves D2Common helpers and hooks D2Game.dll+0x02CA20 via MinHook.
 bool Install();
 
@@ -74,6 +118,19 @@ bool IsItemRollSupported();
 bool QueueItemRoll(const ItemRollRequest& request);
 std::string GetLastItemRollResult();
 bool IsLastItemRollError();
+
+// Character editor (executed safely on the D2Game server tick thread).
+bool IsRespecSupported();
+CharacterSnapshot GetCharacterSnapshot();
+bool QueueRespec();
+bool QueueApplyStats(const CharacterStatsRequest& request);
+bool QueueApplySkills(const std::vector<std::pair<int, int>>& skills);
+bool QueueApplyQuests(int difficulty, const std::array<bool, 42>& completed);
+bool QueueCompleteAllQuests(int difficulty); // 0..2 = single diff, -1 = all difficulties
+bool QueueGrantQuestReward(QuestRewardType reward);
+bool QueueApplyWaypoints(int difficulty, uint64_t mask);
+std::string GetLastCharacterResult();
+bool IsLastCharacterError();
 
 bool IsInstalled();
 

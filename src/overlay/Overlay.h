@@ -3,6 +3,8 @@
 #include "config/CorruptionConfig.h"
 #include "config/ItemCreatorConfig.h"
 #include "config/ItemSpawnerConfig.h"
+#include "config/CharacterConfig.h"
+#include "hooks/CorruptionHook.h"
 #include "overlay/HellforgeTheme.h"
 #include "overlay/SpriteLoader.h"
 
@@ -10,7 +12,9 @@
 
 #include <array>
 #include <atomic>
+#include <cstdint>
 #include <filesystem>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -27,6 +31,7 @@ public:
         const std::filesystem::path& itemCreatorConfigPath,
         const ItemCreatorLoadResult& itemCreatorResult);
     void ConfigureItemSpawner(const ItemSpawnerLoadResult& itemSpawnerResult);
+    void ConfigureCharacter(const CharacterLoadResult& characterResult);
 
     // Must be called on the OpenGL render thread from the hooked wglSwapBuffers.
     void OnSwapBuffers(HDC hdc);
@@ -49,6 +54,8 @@ private:
     void RenderRollItemTab();
     void SyncSpawnerModValues();
     void RenderItemSpawnerTab();
+    void SyncCharacterFromSnapshot(bool forceAll);
+    void RenderCharacterTab();
     void RenderArmedCursorIndicator();
     void RenderDevInspectorWindow();
 
@@ -68,7 +75,7 @@ private:
     int m_selectedOutcomeIndex = 0;
     char m_outcomeFilter[64]{};
     bool m_cheatMode = false;
-    int m_activeTab = 0; // 0 = Corruption Selector, 1 = Roll Item, 2 = Item Spawner
+    int m_activeTab = 0; // 0 = Corruption Selector, 1 = Roll Item, 2 = Item Spawner, 3 = Character
     bool m_lockCorruption = true;
     bool m_unlockValues = false;
     bool m_allowBaseMismatch = false;
@@ -124,6 +131,29 @@ private:
     bool m_spawnerUnlockValues = false;
     std::vector<int> m_spawnerModValues;
     std::vector<int> m_spawnerModValues2;
+
+    // Character tab state
+    CharacterConfigData m_charCfg;
+    bool m_hasCharCfg = false;
+    std::string m_charCfgStatusMsg;
+    int m_charSubTab = 0; // 0 = Stats, 1 = Quests, 2 = Waypoints
+    bool m_charSyncedOnce = false;
+    int m_charStr = 0;
+    int m_charDex = 0;
+    int m_charEnr = 0;
+    int m_charVit = 0;
+    int m_charLevel = 1;
+    uint64_t m_charExp = 0;
+    int m_charStatPts = 0;
+    int m_charSkillPts = 0;
+    std::map<int, int> m_charSkillEdits;
+    int m_charQuestDiff = 0;
+    std::array<std::array<bool, 42>, 3> m_charQuests{};
+    std::array<int, 6> m_questRewardRedeems{};
+    bool m_unlockQuestRewards = false;
+    int m_charWpDiff = 0;
+    std::array<uint64_t, 3> m_charWaypoints{};
+    CorruptionHook::CharacterSnapshot m_lastCharSnap;
 
     SpriteLoader m_spriteLoader;
     HellforgeTheme m_theme;
