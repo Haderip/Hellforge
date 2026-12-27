@@ -17,6 +17,7 @@ struct CursorItemState {
     bool inGame = false;
     bool hasCursorItem = false;
     bool isLocked = false;
+    bool isDesecrated = false;
     bool isSocketed = false;
 };
 
@@ -27,6 +28,7 @@ struct DirectCorruptRequest {
     std::vector<int> allowedItemTypeIds;
     bool requireUnique = false;
     bool allowBaseMismatch = false;
+    bool isDesecration = false;
     int corruptId = -1;
     bool isSockets = false;
     bool lockCorruption = true;
@@ -65,10 +67,31 @@ enum class QuestRewardType {
     AllOneDifficulty, // All of the above once
 };
 
+struct PerLevelModDef {
+    const char* key;
+    const char* label;
+    const char* unit;
+    int statId; // -1 = All Resist (stats 39, 41, 43, 45)
+    int valShift = 0; // 8 for Flat Life (7) and Flat Mana (9)
+};
+
+constexpr std::size_t kPerLevelModCount = 75;
+const std::array<PerLevelModDef, kPerLevelModCount>& GetPerLevelModDefs();
+
+struct PerLevelSettings {
+    double statsPerLevel = 5.0;
+    double skillsPerLevel = 1.0;
+    std::array<double, kPerLevelModCount> mods{};
+    std::array<int, kPerLevelModCount> flatBonuses{};
+    bool cannotBeFrozen = false;
+    bool preventMonsterHeal = false;
+};
+
 struct CharacterSnapshot {
     bool inGame = false;
     int classId = -1;
     int currentDifficulty = 0; // 0=Normal, 1=Nightmare, 2=Hell
+    int currentAct = 0;        // 0=Act 1 .. 4=Act 5
     int strength = 0;
     int dexterity = 0;
     int energy = 0;
@@ -109,6 +132,8 @@ void DisarmCursor();
 bool IsCursorArmed();
 std::string GetCursorArmedSummary();
 std::string GetCursorArmedStatsSummary();
+bool IsCursorArmedDesecration();
+std::string GetCursorArmedPoolName();
 CursorItemState GetCursorItemState();
 std::string GetLastDirectResult();
 bool IsLastDirectResultError();
@@ -128,9 +153,22 @@ bool QueueApplySkills(const std::vector<std::pair<int, int>>& skills);
 bool QueueApplyQuests(int difficulty, const std::array<bool, 42>& completed);
 bool QueueCompleteAllQuests(int difficulty); // 0..2 = single diff, -1 = all difficulties
 bool QueueGrantQuestReward(QuestRewardType reward);
+bool QueueGrantQuestRewardsMask(uint32_t mask); // bits 0..5 = Den, Radament, GoldenBird, LamEsen, Izual, Anya
 bool QueueApplyWaypoints(int difficulty, uint64_t mask);
+void SetPerLevelSettings(const PerLevelSettings& settings);
+PerLevelSettings GetPerLevelSettings();
 std::string GetLastCharacterResult();
 bool IsLastCharacterError();
+
+// Teleports & boss spawner (executed safely on the server tick thread).
+bool IsPortalsSupported();
+bool IsUberPortalsSupported();
+bool IsSpawnBossSupported();
+bool QueueTeleportToTown(int townLevelId, const std::string& label);
+bool QueueOpenUberPortal(int destLevelId, int tier, const std::string& label);
+bool QueueSpawnBoss(int monsterId, const std::string& label);
+std::string GetLastPortalResult();
+bool IsLastPortalError();
 
 bool IsInstalled();
 

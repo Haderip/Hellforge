@@ -55,7 +55,10 @@ private:
     void SyncSpawnerModValues();
     void RenderItemSpawnerTab();
     void SyncCharacterFromSnapshot(bool forceAll);
+    void LoadPerLevelSettings();
+    void SavePerLevelSettings() const;
     void RenderCharacterTab();
+    void RenderPortalsTab();
     void RenderArmedCursorIndicator();
     void RenderDevInspectorWindow();
 
@@ -73,9 +76,12 @@ private:
     std::string m_corruptionStatusMsg;
     int m_selectedPoolIndex = 0;
     int m_selectedOutcomeIndex = 0;
+    int m_corruptSubTab = 0; // 0 = Corruption, 1 = Desecration
+    int m_selectedDesecrationIdx = 0;
+    std::vector<int> m_desecrationRollValues;
     char m_outcomeFilter[64]{};
     bool m_cheatMode = false;
-    int m_activeTab = 0; // 0 = Corruption Selector, 1 = Roll Item, 2 = Item Spawner, 3 = Character
+    int m_activeTab = 0; // 0 = Corruption/Desecration, 1 = Roll Item, 2 = Item Spawner, 3 = Character, 4 = Portals
     bool m_lockCorruption = true;
     bool m_unlockValues = false;
     bool m_allowBaseMismatch = false;
@@ -154,6 +160,9 @@ private:
     int m_charWpDiff = 0;
     std::array<uint64_t, 3> m_charWaypoints{};
     CorruptionHook::CharacterSnapshot m_lastCharSnap;
+    CorruptionHook::PerLevelSettings m_perLevelCfg;
+    std::filesystem::path m_perLevelSettingsPath;
+    int m_uberTier = 0;
 
     SpriteLoader m_spriteLoader;
     HellforgeTheme m_theme;
