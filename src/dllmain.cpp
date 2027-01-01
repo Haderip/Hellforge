@@ -70,7 +70,7 @@ DWORD WINAPI WorkerThreadMain(LPVOID /*param*/) {
 
     {
         std::ostringstream banner;
-        banner << "=== Hellforge v1.1.0 started | Arch: Win32/x86"
+        banner << "=== Hellforge v1.2.0 started | Arch: Win32/x86"
                << " | ptr=" << sizeof(void*) << "B"
                << " | PID=" << ::GetCurrentProcessId()
                << " ===";

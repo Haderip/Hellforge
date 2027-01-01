@@ -4,8 +4,10 @@
 #include <Windows.h>
 #include <MinHook.h>
 
+#include <algorithm>
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <iomanip>
@@ -38,10 +40,13 @@ constexpr std::uintptr_t kRvaSendQuestLog = 0x035640;
 constexpr std::uintptr_t kRvaSendStatPacket = 0x08BD00;
 constexpr std::uintptr_t kRvaSendItemPacket = 0x08D3D0;
 constexpr std::uintptr_t kRvaSendSkillPacket = 0x08D5F0;
+constexpr std::uintptr_t kRvaTeleportToLevel = 0x09E170;
 constexpr std::uintptr_t kRvaResetSkills = 0x0A1280;
 constexpr std::uintptr_t kRvaResetStats = 0x0D29F0;
 constexpr std::uintptr_t kRvaSyncInventory = 0x0D51A0;
+constexpr std::uintptr_t kRvaTeleportToXY = 0x0E19C0;
 constexpr std::uintptr_t kRvaRespecFinish = 0x0EAF80;
+constexpr std::uintptr_t kRvaSpawnMonster = 0x0EF650;
 constexpr std::array<uint8_t, 15> kCreateItemPrologue = {
     0x55, 0x8B, 0x6C, 0x24, 0x0C, 0x57, 0x8B, 0x7C, 0x24, 0x0C, 0x8B, 0x47, 0x70, 0x85, 0xC0
 };
@@ -72,12 +77,33 @@ constexpr std::array<uint8_t, 10> kSendSkillPacketPrologue = {
 constexpr std::array<uint8_t, 10> kSendQuestLogPrologue = {
     0x83, 0xEC, 0x58, 0x53, 0x8B, 0x5C, 0x24, 0x60, 0x55, 0x8B
 };
+constexpr std::array<uint8_t, 10> kTeleportToLevelPrologue = {
+    0x83, 0xEC, 0x0C, 0x53, 0x55, 0x8B, 0x6C, 0x24, 0x18, 0x56
+};
+constexpr std::array<uint8_t, 10> kSpawnMonsterPrologue = {
+    0x83, 0xEC, 0x28, 0x89, 0x4C, 0x24, 0x0C, 0x8B, 0x4C, 0x24
+};
+constexpr std::array<uint8_t, 10> kTeleportToXYPrologue = {
+    0x83, 0xEC, 0x2C, 0x53, 0x55, 0x8B, 0x6C, 0x24, 0x3C, 0x85
+};
+constexpr std::uintptr_t kPd2RvaCreatePortal = 0x38A370;
+constexpr std::uintptr_t kPd2RvaRegisterPortal = 0x38A6F0;
+constexpr std::array<uint8_t, 6> kPd2CreatePortalPrologue = {
+    0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x24
+};
+constexpr std::array<uint8_t, 6> kPd2RegisterPortalPrologue = {
+    0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x34
+};
 constexpr uint32_t kItemActionCursorUpdate = 0x12;
 
 // Verified property & stat IDs
 constexpr int32_t kPropSock = 133;
 constexpr int32_t kPropCorrupt = 270;
 constexpr int32_t kPropCorruptNum = 271;
+constexpr int32_t kPropDesecrate = 425;
+constexpr int32_t kPropDesecrateNum = 426;
+constexpr int32_t kStatDesecrated = 206;
+constexpr int32_t kStatDesecrator = 207;
 constexpr int32_t kStatStrength = 0;
 constexpr int32_t kStatEnergy = 1;
 constexpr int32_t kStatDexterity = 2;
@@ -97,6 +123,84 @@ constexpr int32_t kStatPoisonResist = 45;
 constexpr int32_t kStatQuantity = 70;
 constexpr int32_t kStatCorrupted = 360;
 constexpr int32_t kStatCorruptor = 361;
+
+constexpr std::array<PerLevelModDef, kPerLevelModCount> kPerLevelModDefs = {{
+    {"frw_per_level", "FRW %", "%", 96},
+    {"fcr_per_level", "FCR %", "%", 105},
+    {"ias_per_level", "IAS %", "%", 93},
+    {"mf_per_level", "MF %", "%", 80},
+    {"gf_per_level", "GF %", "%", 79},
+    {"exp_per_level", "Experience %", "%", 85},
+    {"all_skills_per_level", "All Skills", "", 127},
+    {"all_res_per_level", "All Resist", "", -1},
+    {"curse_res_per_level", "Curse Res %", "%", 109},
+    {"plr_per_level", "Poison Len Red %", "%", 110},
+    {"fire_abs_flat_per_level", "Fire Absorb", "", 143},
+    {"fire_abs_pct_per_level", "Fire Absorb %", "%", 142},
+    {"ltng_abs_flat_per_level", "Light Absorb", "", 145},
+    {"ltng_abs_pct_per_level", "Light Absorb %", "%", 144},
+    {"cold_abs_flat_per_level", "Cold Absorb", "", 149},
+    {"cold_abs_pct_per_level", "Cold Absorb %", "%", 148},
+    {"mag_abs_flat_per_level", "Magic Absorb", "", 147},
+    {"mag_abs_pct_per_level", "Magic Absorb %", "%", 146},
+    {"phys_dr_flat_per_level", "Phys DR Flat", "", 34},
+    {"phys_dr_pct_per_level", "Phys DR %", "%", 36},
+    {"mag_dr_flat_per_level", "Magic DR Flat", "", 35},
+    {"mag_dr_pct_per_level", "Magic DR %", "%", 37},
+    {"fire_mastery_per_level", "Fire Mastery %", "%", 329},
+    {"ltng_mastery_per_level", "Light Mastery %", "%", 330},
+    {"cold_mastery_per_level", "Cold Mastery %", "%", 331},
+    {"pois_mastery_per_level", "Poison Mastery %", "%", 332},
+    {"mag_mastery_per_level", "Magic Mastery %", "%", 357},
+    {"fire_pierce_per_level", "Fire Pierce %", "%", 333},
+    {"ltng_pierce_per_level", "Light Pierce %", "%", 334},
+    {"cold_pierce_per_level", "Cold Pierce %", "%", 335},
+    {"pois_pierce_per_level", "Poison Pierce %", "%", 336},
+    {"mag_pierce_per_level", "Magic Pierce %", "%", 358},
+    {"ar_flat_per_level", "Attack Rating", "", 19},
+    {"def_flat_per_level", "Defense", "", 31},
+    {"cb_per_level", "Crushing Blow %", "%", 136},
+    {"ds_per_level", "Deadly Strike %", "%", 141},
+    {"cs_per_level", "Critical Strike %", "%", 337},
+    {"ll_per_level", "Life Leech %", "%", 60},
+    {"ml_per_level", "Mana Leech %", "%", 62},
+    {"pierce_per_level", "Pierce %", "%", 156},
+    {"laek_per_level", "LAEK", "", 86},
+    {"maek_per_level", "MAEK", "", 138},
+    {"fire_res_per_level", "Fire Resist %", "%", 39},
+    {"ltng_res_per_level", "Light Resist %", "%", 41},
+    {"cold_res_per_level", "Cold Resist %", "%", 43},
+    {"pois_res_per_level", "Poison Resist %", "%", 45},
+    {"max_fire_res_per_level", "Max Fire Res %", "%", 40},
+    {"max_ltng_res_per_level", "Max Light Res %", "%", 42},
+    {"max_cold_res_per_level", "Max Cold Res %", "%", 44},
+    {"max_pois_res_per_level", "Max Poison Res %", "%", 46},
+    {"fhr_per_level", "FHR %", "%", 99},
+    {"fbr_per_level", "FBR %", "%", 102},
+    {"block_per_level", "Block Chance %", "%", 20},
+    {"flat_life_per_level", "Flat Life", "", 7, 8},
+    {"max_life_pct_per_level", "Max Life %", "%", 76},
+    {"flat_mana_per_level", "Flat Mana", "", 9, 8},
+    {"max_mana_pct_per_level", "Max Mana %", "%", 77},
+    {"regen_life_per_level", "Replenish Life", "", 74},
+    {"regen_mana_per_level", "Mana Regen %", "%", 27},
+    {"ow_per_level", "Open Wounds %", "%", 135},
+    {"ed_pct_per_level", "Enhanced Dmg %", "%", 17},
+    {"ar_pct_per_level", "Attack Rating %", "%", 119},
+    {"min_dmg_per_level", "Flat Min Dmg", "", 21},
+    {"max_dmg_per_level", "Flat Max Dmg", "", 22},
+    {"dmg_demon_per_level", "Dmg vs Demons %", "%", 121},
+    {"dmg_undead_per_level", "Dmg vs Undead %", "%", 122},
+    {"ar_demon_per_level", "AR vs Demons", "", 123},
+    {"ar_undead_per_level", "AR vs Undead", "", 124},
+    {"max_ds_per_level", "Max Deadly Strike %", "%", 210},
+    {"ds_mult_per_level", "DS Multiplier %", "%", 257},
+    {"cs_mult_per_level", "CS Multiplier %", "%", 256},
+    {"cb_eff_per_level", "CB Efficiency %", "%", 268},
+    {"loh_per_level", "Life on Hit", "", 424},
+    {"vendor_prices_per_level", "Vendor Prices -%", "%", 87},
+    {"light_radius_per_level", "Light Radius", "", 89},
+}};
 
 constexpr uint32_t kUnitTypePlayer = 0;
 constexpr uint32_t kUnitTypeItem = 4;
@@ -179,6 +283,56 @@ void* g_fnRespecFinish = nullptr;
 void* g_fnSendStatPacket = nullptr;
 void* g_fnSendSkillPacket = nullptr;
 SendQuestLogFn g_fnSendQuestLog = nullptr;
+using FnPd2CreatePortal = void*(__fastcall*)(void* pGame, void* pPlayer, int x, int y, int destLevelId, int objectId);
+using FnPd2RegisterPortal = int(__fastcall*)(void* pGame, void* pPlayer, void* pPortalObj, int destLevelId, int flag);
+
+void* g_fnTeleportToLevel = nullptr;
+void* g_fnTeleportToXY = nullptr;
+void* g_fnSpawnMonster = nullptr;
+FnPd2CreatePortal g_fnPd2CreatePortal = nullptr;
+FnPd2RegisterPortal g_fnPd2RegisterPortal = nullptr;
+
+void CallTeleportToXY(void* fnAddr, void* pGame, void* pPlayer, int x, int y) {
+    __asm {
+        push 0
+        push 0
+        push pPlayer
+        push pGame
+        xor edx, edx
+        mov eax, y
+        mov ecx, x
+        call fnAddr
+    }
+}
+
+void CallTeleportToLevel(void* fnAddr, void* pPlayer, void* pGame, int destLevelId, int flag) {
+    __asm {
+        push edi
+        push flag
+        push pGame
+        mov eax, pPlayer
+        mov edi, destLevelId
+        call fnAddr
+        pop edi
+    }
+}
+
+void* CallSpawnMonster(void* fnAddr, void* pGame, void* pRoom, int x, int y, int monId) {
+    void* pMon = nullptr;
+    __asm {
+        push 0
+        push 5
+        push y
+        push x
+        push pRoom
+        push pGame
+        mov edx, 1
+        mov ecx, monId
+        call fnAddr
+        mov pMon, eax
+    }
+    return pMon;
+}
 
 void CallResetSkills(void* fnAddr, void* pPlayer, void* pGame) {
     __asm {
@@ -239,6 +393,9 @@ std::atomic<bool> g_installed{false};
 std::atomic<bool> g_directSupported{false};
 std::atomic<bool> g_itemRollSupported{false};
 std::atomic<bool> g_respecSupported{false};
+std::atomic<bool> g_portalsSupported{false};
+std::atomic<bool> g_uberPortalsSupported{false};
+std::atomic<bool> g_spawnBossSupported{false};
 
 std::mutex g_mutex;
 
@@ -271,11 +428,36 @@ bool g_hasPendingCompleteAll = false;
 int g_pendingCompleteAllDiff = -1; // -1 = all 3 difficulties
 bool g_hasPendingReward = false;
 QuestRewardType g_pendingReward = QuestRewardType::DenSkill;
+bool g_hasPendingRewardMask = false;
+uint32_t g_pendingRewardMask = 0;
 bool g_hasPendingWaypoints = false;
 int g_pendingWpDiff = 0;
 uint64_t g_pendingWpMask = 0;
+PerLevelSettings g_perLevelSettings;
+void* g_lastPerLevelPlayer = nullptr;
+int g_lastPerLevelLvl = 0;
+constexpr int32_t kStatPreventHeal = 117;
+constexpr int32_t kStatCannotBeFrozen = 153;
+std::array<int, kPerLevelModCount> g_appliedPerLevelBonus{};
+int g_appliedCbf = 0;
+int g_appliedPmh = 0;
 std::string g_lastCharResult;
 bool g_lastCharIsError = false;
+
+// Teleports & boss spawner state
+bool g_hasPendingTeleport = false;
+int g_pendingTeleportLevel = 1;
+std::string g_pendingTeleportLabel;
+bool g_pendingUberPortal = false;
+int g_pendingUberLevel = 0;
+int g_pendingUberTier = 0;
+int g_pendingUberHopsLeft = 0;
+std::string g_pendingUberLabel;
+bool g_hasPendingSpawnBoss = false;
+int g_pendingSpawnBossId = -1;
+std::string g_pendingSpawnBossLabel;
+std::string g_lastPortalResult;
+bool g_lastPortalIsError = false;
 
 std::string FormatPtrHex(std::uintptr_t value) {
     std::ostringstream oss;
@@ -333,6 +515,11 @@ void __stdcall HookedGameTick(void* pGame) {
         g_cursorState = {};
         g_charSnapshot = {};
         g_prevCursorItem = nullptr;
+        g_lastPerLevelPlayer = nullptr;
+        g_lastPerLevelLvl = 0;
+        g_appliedPerLevelBonus = {};
+        g_appliedCbf = 0;
+        g_appliedPmh = 0;
         g_lastTickMs = ::GetTickCount64();
         return;
     }
@@ -378,11 +565,45 @@ void __stdcall HookedGameTick(void* pGame) {
     int completeAllDiff = -1;
     bool doReward = false;
     QuestRewardType rewardType = QuestRewardType::DenSkill;
+    bool doRewardMask = false;
+    uint32_t rewardMask = 0;
     bool doWaypoints = false;
     int wpDiff = 0;
     uint64_t wpMask = 0;
+    bool doTeleport = false;
+    int tpLevel = 1;
+    std::string tpLabel;
+    bool doUberPortal = false;
+    int uberLevel = 0;
+    int uberTier = 0;
+    int uberHopsLeft = 0;
+    std::string uberLabel;
+    bool doSpawnBoss = false;
+    int spawnBossId = -1;
+    std::string spawnBossLabel;
+    PerLevelSettings perLevelCfg;
     {
         std::lock_guard<std::mutex> lock(g_mutex);
+        perLevelCfg = g_perLevelSettings;
+        if (g_hasPendingTeleport) {
+            g_hasPendingTeleport = false;
+            doTeleport = true;
+            tpLevel = g_pendingTeleportLevel;
+            tpLabel = g_pendingTeleportLabel;
+        }
+        if (g_pendingUberPortal) {
+            doUberPortal = true;
+            uberLevel = g_pendingUberLevel;
+            uberTier = g_pendingUberTier;
+            uberHopsLeft = g_pendingUberHopsLeft;
+            uberLabel = g_pendingUberLabel;
+        }
+        if (g_hasPendingSpawnBoss) {
+            g_hasPendingSpawnBoss = false;
+            doSpawnBoss = true;
+            spawnBossId = g_pendingSpawnBossId;
+            spawnBossLabel = g_pendingSpawnBossLabel;
+        }
         if (g_pendingRespec) {
             g_pendingRespec = false;
             doRespec = true;
@@ -413,6 +634,11 @@ void __stdcall HookedGameTick(void* pGame) {
             g_hasPendingReward = false;
             doReward = true;
             rewardType = g_pendingReward;
+        }
+        if (g_hasPendingRewardMask) {
+            g_hasPendingRewardMask = false;
+            doRewardMask = true;
+            rewardMask = g_pendingRewardMask;
         }
         if (g_hasPendingWaypoints) {
             g_hasPendingWaypoints = false;
@@ -447,10 +673,40 @@ void __stdcall HookedGameTick(void* pGame) {
             g_fnResetStats(pPlayer);
             CallResetSkills(g_fnResetSkills, pPlayer, pGame);
             CallRespecFinish(g_fnRespecFinish, pPlayer);
+
+            // Recompute exact expected stat & skill points for current level + completed quests + per-level rates
+            const int curLvl = readBaseStat(kStatLevel);
+            const int lvlsGained = (curLvl > 1) ? (curLvl - 1) : 0;
+            int lamEsenCount = 0;
+            int denCount = 0;
+            int radamentCount = 0;
+            int izualCount = 0;
+            if (pPlayerData) {
+                for (int d = 0; d < 3; ++d) {
+                    auto* pQuestData = *reinterpret_cast<const uint8_t* const*>(pPlayerData + 0x10 + d * 4);
+                    auto* buf = pQuestData ? *reinterpret_cast<const uint16_t* const*>(pQuestData + 0x00) : nullptr;
+                    if (!buf) continue;
+                    if (buf[1] & 0x0001u) ++denCount;
+                    if (buf[9] & 0x0001u) ++radamentCount;
+                    if (buf[17] & 0x0001u) ++lamEsenCount;
+                    if (buf[25] & 0x0001u) ++izualCount;
+                }
+            }
+            const int expectedStatPts =
+                static_cast<int>(std::floor(lvlsGained * perLevelCfg.statsPerLevel + 1e-9)) + lamEsenCount * 5;
+            const int expectedSkillPts =
+                static_cast<int>(std::floor(lvlsGained * perLevelCfg.skillsPerLevel + 1e-9)) +
+                denCount + radamentCount + izualCount * 2;
+            setAndSendStat(kStatStatPts, static_cast<uint32_t>(expectedStatPts < 0 ? 0 : expectedStatPts));
+            setAndSendStat(kStatNewSkills, static_cast<uint32_t>(expectedSkillPts < 0 ? 0 : expectedSkillPts));
+
             if (g_fnSetUpdateFlag) {
                 g_fnSetUpdateFlag(pPlayer, 1);
             }
-            setCharResult("Character respec complete (stats & skills reset).", false);
+            setCharResult(
+                "Character respec complete (" + std::to_string(expectedStatPts) + " stat pts, " +
+                std::to_string(expectedSkillPts) + " skill pts).",
+                false);
         }
     }
 
@@ -674,6 +930,133 @@ void __stdcall HookedGameTick(void* pGame) {
         }
     }
 
+    if (doRewardMask && g_fnAddUnitStat) {
+        auto addAndSync = [&](int statId, int delta) {
+            g_fnAddUnitStat(pPlayer, statId, delta, 0);
+            if (g_fnSendStatPacket) {
+                const uint32_t newVal = static_cast<uint32_t>(readBaseStat(statId));
+                CallSendStatPacket(g_fnSendStatPacket, const_cast<uint8_t*>(clientBytes), static_cast<uint16_t>(statId), newVal);
+            }
+        };
+        int skillAdded = 0;
+        int statAdded = 0;
+        int lifeAdded = 0;
+        int resAdded = 0;
+        if (rewardMask & (1u << 0)) { addAndSync(kStatNewSkills, 1); skillAdded += 1; }
+        if (rewardMask & (1u << 1)) { addAndSync(kStatNewSkills, 1); skillAdded += 1; }
+        if (rewardMask & (1u << 2)) {
+            g_fnAddUnitStat(pPlayer, kStatMaxHp, 20 << 8, 0);
+            g_fnAddUnitStat(pPlayer, kStatHitPoints, 20 << 8, 0);
+            lifeAdded += 20;
+        }
+        if (rewardMask & (1u << 3)) { addAndSync(kStatStatPts, 5); statAdded += 5; }
+        if (rewardMask & (1u << 4)) { addAndSync(kStatNewSkills, 2); skillAdded += 2; }
+        if (rewardMask & (1u << 5)) {
+            addAndSync(kStatFireResist, 10);
+            addAndSync(kStatLightResist, 10);
+            addAndSync(kStatColdResist, 10);
+            addAndSync(kStatPoisonResist, 10);
+            resAdded += 10;
+        }
+        if (g_fnSetUpdateFlag) {
+            g_fnSetUpdateFlag(pPlayer, 1);
+        }
+        std::ostringstream oss;
+        oss << "Granted quest rewards:";
+        if (skillAdded > 0) oss << " +" << skillAdded << " Skill";
+        if (statAdded > 0) oss << " +" << statAdded << " Stat";
+        if (lifeAdded > 0) oss << " +" << lifeAdded << " Life";
+        if (resAdded > 0) oss << " +" << resAdded << " All Res";
+        setCharResult(oss.str(), false);
+    }
+
+    // Apply per-level bonuses (FRW, FCR, IAS, MF, GF, All Skills) and extra stat/skill points on level-up
+    {
+        const int curLvl = readBaseStat(kStatLevel);
+        const int lvlsGained = (curLvl > 1) ? (curLvl - 1) : 0;
+        if (pPlayer != g_lastPerLevelPlayer) {
+            g_lastPerLevelPlayer = pPlayer;
+            g_lastPerLevelLvl = curLvl;
+            g_appliedPerLevelBonus = {};
+            g_appliedCbf = 0;
+            g_appliedPmh = 0;
+        } else if (curLvl > g_lastPerLevelLvl && g_fnAddUnitStat) {
+            const int oldLvls = (g_lastPerLevelLvl > 1) ? (g_lastPerLevelLvl - 1) : 0;
+            const int levelDelta = curLvl - g_lastPerLevelLvl;
+            const int desiredStats = static_cast<int>(std::floor(lvlsGained * perLevelCfg.statsPerLevel + 1e-9))
+                                   - static_cast<int>(std::floor(oldLvls * perLevelCfg.statsPerLevel + 1e-9));
+            const int desiredSkills = static_cast<int>(std::floor(lvlsGained * perLevelCfg.skillsPerLevel + 1e-9))
+                                    - static_cast<int>(std::floor(oldLvls * perLevelCfg.skillsPerLevel + 1e-9));
+            const int extraStats = desiredStats - levelDelta * 5;
+            const int extraSkills = desiredSkills - levelDelta * 1;
+            if (extraStats != 0) {
+                g_fnAddUnitStat(pPlayer, kStatStatPts, extraStats, 0);
+                if (g_fnSendStatPacket) {
+                    CallSendStatPacket(g_fnSendStatPacket, const_cast<uint8_t*>(clientBytes),
+                        static_cast<uint16_t>(kStatStatPts), static_cast<uint32_t>(readBaseStat(kStatStatPts)));
+                }
+            }
+            if (extraSkills != 0) {
+                g_fnAddUnitStat(pPlayer, kStatNewSkills, extraSkills, 0);
+                if (g_fnSendStatPacket) {
+                    CallSendStatPacket(g_fnSendStatPacket, const_cast<uint8_t*>(clientBytes),
+                        static_cast<uint16_t>(kStatNewSkills), static_cast<uint32_t>(readBaseStat(kStatNewSkills)));
+                }
+            }
+            g_lastPerLevelLvl = curLvl;
+        } else {
+            g_lastPerLevelLvl = curLvl;
+        }
+
+        if (g_fnAddUnitStat) {
+            auto applyStatDelta = [&](int statId, int delta) {
+                g_fnAddUnitStat(pPlayer, statId, delta, 0);
+                if (g_fnSendStatPacket) {
+                    CallSendStatPacket(g_fnSendStatPacket, const_cast<uint8_t*>(clientBytes),
+                        static_cast<uint16_t>(statId),
+                        static_cast<uint32_t>(readBaseStat(statId)));
+                }
+            };
+            bool anyUpdated = false;
+            for (std::size_t i = 0; i < kPerLevelModCount; ++i) {
+                const int desired =
+                    static_cast<int>(std::floor(lvlsGained * perLevelCfg.mods[i] + 1e-9)) +
+                    perLevelCfg.flatBonuses[i];
+                const int delta = desired - g_appliedPerLevelBonus[i];
+                if (delta != 0) {
+                    const int statId = kPerLevelModDefs[i].statId;
+                    const int shift = kPerLevelModDefs[i].valShift;
+                    const int scaledDelta = (shift > 0) ? (delta << shift) : delta;
+                    if (statId == -1) {
+                        applyStatDelta(kStatFireResist, scaledDelta);
+                        applyStatDelta(kStatLightResist, scaledDelta);
+                        applyStatDelta(kStatColdResist, scaledDelta);
+                        applyStatDelta(kStatPoisonResist, scaledDelta);
+                    } else {
+                        applyStatDelta(statId, scaledDelta);
+                    }
+                    g_appliedPerLevelBonus[i] = desired;
+                    anyUpdated = true;
+                }
+            }
+            const int desiredCbf = perLevelCfg.cannotBeFrozen ? 1 : 0;
+            if (desiredCbf != g_appliedCbf) {
+                applyStatDelta(kStatCannotBeFrozen, desiredCbf - g_appliedCbf);
+                g_appliedCbf = desiredCbf;
+                anyUpdated = true;
+            }
+            const int desiredPmh = perLevelCfg.preventMonsterHeal ? 1 : 0;
+            if (desiredPmh != g_appliedPmh) {
+                applyStatDelta(kStatPreventHeal, desiredPmh - g_appliedPmh);
+                g_appliedPmh = desiredPmh;
+                anyUpdated = true;
+            }
+            if (anyUpdated && g_fnSetUpdateFlag) {
+                g_fnSetUpdateFlag(pPlayer, 1);
+            }
+        }
+    }
+
     if (doWaypoints && pPlayerData && wpDiff >= 0 && wpDiff <= 2) {
         auto* pWpData = *reinterpret_cast<uint8_t* const*>(pPlayerData + 0x1C + wpDiff * 4);
         if (!pWpData) {
@@ -689,11 +1072,141 @@ void __stdcall HookedGameTick(void* pGame) {
         }
     }
 
+    auto setPortalResult = [](const std::string& msg, bool isError) {
+        {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_lastPortalResult = msg;
+            g_lastPortalIsError = isError;
+        }
+        if (isError) {
+            Logger::Instance().Warn("Portal action failed: " + msg);
+        } else {
+            Logger::Instance().Info("Portal: " + msg);
+        }
+    };
+
+    if (doTeleport) {
+        if (!g_fnTeleportToLevel) {
+            setPortalResult("Teleport function unavailable.", true);
+        } else {
+            CallTeleportToLevel(g_fnTeleportToLevel, pPlayer, pGame, tpLevel, 0);
+            setPortalResult("Teleported to " + tpLabel + ".", false);
+        }
+    }
+
+    if (doUberPortal) {
+        auto clearPendingUber = []() {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_pendingUberPortal = false;
+            g_pendingUberHopsLeft = 0;
+        };
+        if (!g_fnPd2CreatePortal || !g_fnPd2RegisterPortal) {
+            clearPendingUber();
+            setPortalResult("PD2 Uber portal functions unavailable.", true);
+        } else {
+            auto* dynPath = *reinterpret_cast<uint8_t* const*>(playerBytes + 0x2C);
+            if (!dynPath) {
+                clearPendingUber();
+                setPortalResult("Could not determine player position.", true);
+            } else {
+                constexpr int kTargetX = 5075;
+                constexpr int kTargetY = 5116;
+                const int curX = static_cast<int>(*reinterpret_cast<const uint16_t*>(dynPath + 0x02));
+                const int curY = static_cast<int>(*reinterpret_cast<const uint16_t*>(dynPath + 0x06));
+                const int dx = kTargetX - curX;
+                const int dy = kTargetY - curY;
+
+                if ((std::abs(dx) > 250 || std::abs(dy) > 250) && g_fnTeleportToLevel && uberHopsLeft > 0) {
+                    CallTeleportToLevel(g_fnTeleportToLevel, pPlayer, pGame, 109, 0);
+                    std::lock_guard<std::mutex> lock(g_mutex);
+                    g_pendingUberHopsLeft = uberHopsLeft - 1;
+                } else if ((dx * dx + dy * dy >= 100) && g_fnTeleportToXY && uberHopsLeft > 0) {
+                    const int stepX = curX + std::clamp(dx, -35, 35);
+                    const int stepY = curY + std::clamp(dy, -35, 35);
+                    CallTeleportToXY(g_fnTeleportToXY, pGame, pPlayer, stepX, stepY);
+                    std::lock_guard<std::mutex> lock(g_mutex);
+                    g_pendingUberHopsLeft = uberHopsLeft - 1;
+                } else {
+                    clearPendingUber();
+                    const uint16_t origX = *reinterpret_cast<const uint16_t*>(dynPath + 0x02);
+                    const uint16_t origY = *reinterpret_cast<const uint16_t*>(dynPath + 0x06);
+
+                    auto* gameMut = static_cast<uint8_t*>(pGame);
+                    const int clampedTier = (uberTier < 0) ? 0 : (uberTier > 2 ? 2 : uberTier);
+                    const bool isTiered = (uberLevel == 137 || uberLevel == 161 || uberLevel == 188);
+                    const int preCount = g_fnPd2RegisterPortal(pGame, pPlayer, nullptr, uberLevel, 0);
+                    if (isTiered) {
+                        gameMut[0x2628] = static_cast<uint8_t>(preCount);
+                        gameMut[0x2629] = static_cast<uint8_t>(clampedTier);
+                    }
+                    void* pPortal = g_fnPd2CreatePortal(
+                        pGame, pPlayer, static_cast<int>(origX), static_cast<int>(origY), uberLevel, 0x24B);
+                    const int count = g_fnPd2RegisterPortal(pGame, pPlayer, pPortal, uberLevel, 1);
+                    gameMut[0x2628] = static_cast<uint8_t>(count);
+                    if (count < 1) {
+                        *reinterpret_cast<uint32_t*>(gameMut + 0x2628) = 0;
+                        setPortalResult(
+                            "Failed to open " + uberLabel + " portal (stand near the blood fountain in Harrogath).",
+                            true);
+                    } else {
+                        switch (uberLevel) {
+                            case 185:
+                                *reinterpret_cast<uint32_t*>(gameMut + 0x1DF4) = 0x29u;
+                                *reinterpret_cast<uint32_t*>(gameMut + 0x2628) = 0u;
+                                break;
+                            case 137:
+                                *reinterpret_cast<uint32_t*>(gameMut + 0x1DF4) = 0x2Au;
+                                *reinterpret_cast<uint16_t*>(gameMut + 0x262A) = 0u;
+                                break;
+                            case 161:
+                                *reinterpret_cast<uint32_t*>(gameMut + 0x1DF4) = 0x2Bu;
+                                *reinterpret_cast<uint16_t*>(gameMut + 0x262A) = 0u;
+                                break;
+                            case 168:
+                                *reinterpret_cast<uint32_t*>(gameMut + 0x1DF4) = 0x2Cu;
+                                *reinterpret_cast<uint32_t*>(gameMut + 0x2628) = 0u;
+                                break;
+                            case 188:
+                                *reinterpret_cast<uint32_t*>(gameMut + 0x1DF4) = 0x2Du;
+                                *reinterpret_cast<uint16_t*>(gameMut + 0x262A) = 0u;
+                                break;
+                            default:
+                                break;
+                        }
+                        setPortalResult("Opened " + uberLabel + " portal.", false);
+                    }
+                }
+            }
+        }
+    }
+
+    if (doSpawnBoss) {
+        if (!g_fnSpawnMonster) {
+            setPortalResult("SpawnMonster function unavailable.", true);
+        } else {
+            const auto* dynPath = *reinterpret_cast<const uint8_t* const*>(playerBytes + 0x2C);
+            void* pRoom = dynPath ? *reinterpret_cast<void* const*>(dynPath + 0x1C) : nullptr;
+            if (!dynPath || !pRoom) {
+                setPortalResult("Could not determine player position/room.", true);
+            } else {
+                const int px = static_cast<int>(*reinterpret_cast<const uint16_t*>(dynPath + 0x02));
+                const int py = static_cast<int>(*reinterpret_cast<const uint16_t*>(dynPath + 0x06));
+                void* pMon = CallSpawnMonster(g_fnSpawnMonster, pGame, pRoom, px + 6, py + 4, spawnBossId);
+                if (pMon) {
+                    setPortalResult("Spawned " + spawnBossLabel + " nearby.", false);
+                } else {
+                    setPortalResult("Failed to spawn " + spawnBossLabel + " (try a more open area).", true);
+                }
+            }
+        }
+    }
+
     // Build live character snapshot
     CharacterSnapshot snap;
     snap.inGame = true;
     snap.classId = static_cast<int>(*reinterpret_cast<const uint32_t*>(playerBytes + 0x04));
     snap.currentDifficulty = (currentDiff >= 0 && currentDiff <= 2) ? currentDiff : 0;
+    snap.currentAct = static_cast<int>(*(clientBytes + 0x1AC));
     snap.strength = readBaseStat(kStatStrength);
     snap.dexterity = readBaseStat(kStatDexterity);
     snap.energy = readBaseStat(kStatEnergy);
@@ -761,7 +1274,10 @@ void __stdcall HookedGameTick(void* pGame) {
         } else {
             const int corrupted = g_fnGetUnitStat(pCursorItem, kStatCorrupted, 0);
             const int corruptor = g_fnGetUnitStat(pCursorItem, kStatCorruptor, 0);
+            const int desecrated = g_fnGetUnitStat(pCursorItem, kStatDesecrated, 0);
+            const int desecrator = g_fnGetUnitStat(pCursorItem, kStatDesecrator, 0);
             state.isLocked = (corrupted != 0 || corruptor >= 1001);
+            state.isDesecrated = (desecrated != 0 || desecrator >= 1001);
             state.isSocketed = (itemFlags & kItemFlagSocketed) != 0;
         }
     }
@@ -912,8 +1428,12 @@ void __stdcall HookedGameTick(void* pGame) {
         setResult("No item on cursor. Pick up an item onto your mouse cursor first.", true);
         return;
     }
-    if (state.isLocked) {
+    if (!req.isDesecration && state.isLocked) {
         setResult("Clicked item is already corrupted (locked). Cursor disarmed.", true);
+        return;
+    }
+    if (req.isDesecration && state.isDesecrated) {
+        setResult("Clicked item is already desecrated (locked). Cursor disarmed.", true);
         return;
     }
     if (req.isSockets && state.isSocketed) {
@@ -953,19 +1473,19 @@ void __stdcall HookedGameTick(void* pGame) {
     }
 
     if (req.lockCorruption) {
-        D2PropertyStrc corruptProp{};
-        corruptProp.nProperty = kPropCorrupt;
-        corruptProp.nLayer = 0;
-        corruptProp.nMin = (req.corruptId > 0) ? req.corruptId : 1;
-        corruptProp.nMax = corruptProp.nMin;
-        g_fnAssignProperty(pCursorItem, &corruptProp, 1);
+        D2PropertyStrc markProp{};
+        markProp.nProperty = req.isDesecration ? kPropDesecrate : kPropCorrupt;
+        markProp.nLayer = 0;
+        markProp.nMin = (req.corruptId > 0) ? req.corruptId : 1;
+        markProp.nMax = markProp.nMin;
+        g_fnAssignProperty(pCursorItem, &markProp, 1);
 
-        D2PropertyStrc corruptNumProp{};
-        corruptNumProp.nProperty = kPropCorruptNum;
-        corruptNumProp.nLayer = 0;
-        corruptNumProp.nMin = 1001;
-        corruptNumProp.nMax = 1001;
-        g_fnAssignProperty(pCursorItem, &corruptNumProp, 1);
+        D2PropertyStrc numProp{};
+        numProp.nProperty = req.isDesecration ? kPropDesecrateNum : kPropCorruptNum;
+        numProp.nLayer = 0;
+        numProp.nMin = 1001;
+        numProp.nMax = 1001;
+        g_fnAssignProperty(pCursorItem, &numProp, 1);
     }
 
     if (g_fnSendItemPacket) {
@@ -986,13 +1506,17 @@ void __stdcall HookedGameTick(void* pGame) {
     }
 
     std::ostringstream oss;
-    oss << "Applied: " << req.summary
+    oss << (req.isDesecration ? "Applied Desecration: " : "Applied: ") << req.summary
         << (req.lockCorruption ? " [Locked]" : " [Unlocked]");
     setResult(oss.str(), false);
 
     if (req.lockCorruption) {
         std::lock_guard<std::mutex> lock(g_mutex);
-        g_cursorState.isLocked = true;
+        if (req.isDesecration) {
+            g_cursorState.isDesecrated = true;
+        } else {
+            g_cursorState.isLocked = true;
+        }
     }
 }
 
@@ -1109,6 +1633,49 @@ bool Install() {
         Logger::Instance().Info("Verified D2Game.dll+0x035640 (SendQuestLog).");
     }
 
+    void* teleportAddr = reinterpret_cast<void*>(gameBase + kRvaTeleportToLevel);
+    if (VerifyPrologue(teleportAddr, kTeleportToLevelPrologue)) {
+        g_fnTeleportToLevel = teleportAddr;
+        g_portalsSupported.store(true, std::memory_order_release);
+        Logger::Instance().Info("Verified D2Game.dll+0x09E170 (TeleportToLevel).");
+    } else {
+        Logger::Instance().Warn("CorruptionHook: TeleportToLevel prologue mismatch; Portals tab disabled.");
+    }
+
+    void* teleportXYAddr = reinterpret_cast<void*>(gameBase + kRvaTeleportToXY);
+    if (VerifyPrologue(teleportXYAddr, kTeleportToXYPrologue)) {
+        g_fnTeleportToXY = teleportXYAddr;
+        Logger::Instance().Info("Verified D2Game.dll+0x0E19C0 (TeleportToXY).");
+    } else {
+        Logger::Instance().Warn("CorruptionHook: TeleportToXY prologue mismatch.");
+    }
+
+    void* spawnMonAddr = reinterpret_cast<void*>(gameBase + kRvaSpawnMonster);
+    if (VerifyPrologue(spawnMonAddr, kSpawnMonsterPrologue)) {
+        g_fnSpawnMonster = spawnMonAddr;
+        g_spawnBossSupported.store(true, std::memory_order_release);
+        Logger::Instance().Info("Verified D2Game.dll+0x0EF650 (SpawnMonster).");
+    } else {
+        Logger::Instance().Warn("CorruptionHook: SpawnMonster prologue mismatch; boss spawn disabled.");
+    }
+
+    if (HMODULE hPd2 = ::GetModuleHandleA("ProjectDiablo.dll")) {
+        const auto pd2Base = reinterpret_cast<std::uintptr_t>(hPd2);
+        void* createPortalAddr = reinterpret_cast<void*>(pd2Base + kPd2RvaCreatePortal);
+        void* registerPortalAddr = reinterpret_cast<void*>(pd2Base + kPd2RvaRegisterPortal);
+        if (VerifyPrologue(createPortalAddr, kPd2CreatePortalPrologue) &&
+            VerifyPrologue(registerPortalAddr, kPd2RegisterPortalPrologue)) {
+            g_fnPd2CreatePortal = reinterpret_cast<FnPd2CreatePortal>(createPortalAddr);
+            g_fnPd2RegisterPortal = reinterpret_cast<FnPd2RegisterPortal>(registerPortalAddr);
+            g_uberPortalsSupported.store(true, std::memory_order_release);
+            Logger::Instance().Info("Verified ProjectDiablo.dll Uber portal functions (+0x38A370, +0x38A6F0).");
+        } else {
+            Logger::Instance().Warn("CorruptionHook: ProjectDiablo.dll Uber portal prologue mismatch; native Uber portals disabled.");
+        }
+    } else {
+        Logger::Instance().Warn("CorruptionHook: ProjectDiablo.dll not loaded; native Uber portals disabled.");
+    }
+
     MH_STATUS status = MH_Initialize();
     if (status != MH_OK && status != MH_ERROR_ALREADY_INITIALIZED) {
         Logger::Instance().Error(
@@ -1150,6 +1717,9 @@ void Uninstall(bool processTerminating) {
     g_directSupported.store(false, std::memory_order_release);
     g_itemRollSupported.store(false, std::memory_order_release);
     g_respecSupported.store(false, std::memory_order_release);
+    g_portalsSupported.store(false, std::memory_order_release);
+    g_uberPortalsSupported.store(false, std::memory_order_release);
+    g_spawnBossSupported.store(false, std::memory_order_release);
 
     {
         std::lock_guard<std::mutex> lock(g_mutex);
@@ -1166,7 +1736,17 @@ void Uninstall(bool processTerminating) {
         g_hasPendingQuests = false;
         g_hasPendingCompleteAll = false;
         g_hasPendingReward = false;
+        g_hasPendingRewardMask = false;
         g_hasPendingWaypoints = false;
+        g_lastPerLevelPlayer = nullptr;
+        g_lastPerLevelLvl = 0;
+        g_appliedPerLevelBonus = {};
+        g_appliedCbf = 0;
+        g_appliedPmh = 0;
+        g_hasPendingTeleport = false;
+        g_pendingUberPortal = false;
+        g_pendingUberHopsLeft = 0;
+        g_hasPendingSpawnBoss = false;
     }
 
     if (!processTerminating && g_installed.load(std::memory_order_acquire) && g_gameTickTarget) {
@@ -1198,6 +1778,11 @@ void Uninstall(bool processTerminating) {
     g_fnSendStatPacket = nullptr;
     g_fnSendSkillPacket = nullptr;
     g_fnSendQuestLog = nullptr;
+    g_fnTeleportToLevel = nullptr;
+    g_fnTeleportToXY = nullptr;
+    g_fnSpawnMonster = nullptr;
+    g_fnPd2CreatePortal = nullptr;
+    g_fnPd2RegisterPortal = nullptr;
 }
 
 bool IsDirectSupported() {
@@ -1257,6 +1842,16 @@ std::string GetCursorArmedStatsSummary() {
     return !g_cursorArmedRequest.statsSummary.empty()
         ? g_cursorArmedRequest.statsSummary
         : g_cursorArmedRequest.summary;
+}
+
+bool IsCursorArmedDesecration() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_cursorArmed.load(std::memory_order_relaxed) && g_cursorArmedRequest.isDesecration;
+}
+
+std::string GetCursorArmedPoolName() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_cursorArmed.load(std::memory_order_relaxed) ? g_cursorArmedRequest.poolName : std::string();
 }
 
 CursorItemState GetCursorItemState() {
@@ -1394,6 +1989,32 @@ bool QueueGrantQuestReward(QuestRewardType reward) {
     return true;
 }
 
+bool QueueGrantQuestRewardsMask(uint32_t mask) {
+    if (!g_directSupported.load(std::memory_order_acquire) || mask == 0) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingRewardMask = mask;
+    g_hasPendingRewardMask = true;
+    g_lastCharResult = "Granting eligible quest rewards...";
+    g_lastCharIsError = false;
+    return true;
+}
+
+const std::array<PerLevelModDef, kPerLevelModCount>& GetPerLevelModDefs() {
+    return kPerLevelModDefs;
+}
+
+void SetPerLevelSettings(const PerLevelSettings& settings) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_perLevelSettings = settings;
+}
+
+PerLevelSettings GetPerLevelSettings() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_perLevelSettings;
+}
+
 bool QueueApplyWaypoints(int difficulty, uint64_t mask) {
     if (!g_directSupported.load(std::memory_order_acquire) || difficulty < 0 || difficulty > 2) {
         return false;
@@ -1415,6 +2036,66 @@ std::string GetLastCharacterResult() {
 bool IsLastCharacterError() {
     std::lock_guard<std::mutex> lock(g_mutex);
     return g_lastCharIsError;
+}
+
+bool IsPortalsSupported() {
+    return g_portalsSupported.load(std::memory_order_acquire) &&
+           g_directSupported.load(std::memory_order_acquire);
+}
+
+bool IsUberPortalsSupported() {
+    return g_uberPortalsSupported.load(std::memory_order_acquire) &&
+           g_directSupported.load(std::memory_order_acquire);
+}
+
+bool IsSpawnBossSupported() {
+    return g_spawnBossSupported.load(std::memory_order_acquire) &&
+           g_directSupported.load(std::memory_order_acquire);
+}
+
+bool QueueTeleportToTown(int townLevelId, const std::string& label) {
+    if (!IsPortalsSupported()) return false;
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingTeleportLevel = townLevelId;
+    g_pendingTeleportLabel = label;
+    g_hasPendingTeleport = true;
+    g_lastPortalResult = "Teleporting to " + label + "...";
+    g_lastPortalIsError = false;
+    return true;
+}
+
+bool QueueOpenUberPortal(int destLevelId, int tier, const std::string& label) {
+    if (!IsUberPortalsSupported()) return false;
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingUberLevel = destLevelId;
+    g_pendingUberTier = tier;
+    g_pendingUberHopsLeft = 6;
+    g_pendingUberLabel = label;
+    g_pendingUberPortal = true;
+    g_lastPortalResult = "Opening " + label + " portal...";
+    g_lastPortalIsError = false;
+    return true;
+}
+
+bool QueueSpawnBoss(int monsterId, const std::string& label) {
+    if (!IsSpawnBossSupported()) return false;
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingSpawnBossId = monsterId;
+    g_pendingSpawnBossLabel = label;
+    g_hasPendingSpawnBoss = true;
+    g_lastPortalResult = "Spawning " + label + "...";
+    g_lastPortalIsError = false;
+    return true;
+}
+
+std::string GetLastPortalResult() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_lastPortalResult;
+}
+
+bool IsLastPortalError() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_lastPortalIsError;
 }
 
 bool IsInstalled() {

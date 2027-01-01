@@ -5,9 +5,12 @@
 #include <imgui.h>
 #include <imgui_impl_opengl3.h>
 #include <imgui_impl_win32.h>
+#include <nlohmann/json.hpp>
 
 #include <cctype>
+#include <cmath>
 #include <cstdint>
+#include <fstream>
 #include <iomanip>
 #include <random>
 #include <sstream>
@@ -143,6 +146,71 @@ void Overlay::ConfigureCharacter(const CharacterLoadResult& characterResult) {
     }
     m_charSyncedOnce = false;
     m_charSkillEdits.clear();
+    if (m_corruptionConfigPath.has_parent_path()) {
+        m_perLevelSettingsPath = m_corruptionConfigPath.parent_path() / "per_level_settings.json";
+    }
+    LoadPerLevelSettings();
+}
+
+void Overlay::LoadPerLevelSettings() {
+    m_perLevelCfg = {};
+    if (!m_perLevelSettingsPath.empty()) {
+        std::ifstream file(m_perLevelSettingsPath, std::ios::in);
+        if (file.is_open()) {
+            try {
+                nlohmann::json j;
+                file >> j;
+                if (j.is_object()) {
+                    m_perLevelCfg.statsPerLevel = j.value("stats_per_level", 5.0);
+                    m_perLevelCfg.skillsPerLevel = j.value("skills_per_level", 1.0);
+                    const auto& defs = CorruptionHook::GetPerLevelModDefs();
+                    for (std::size_t i = 0; i < defs.size(); ++i) {
+                        m_perLevelCfg.mods[i] = j.value(defs[i].key, 0.0);
+                    }
+                    if (j.contains("flat_bonuses") && j["flat_bonuses"].is_object()) {
+                        const auto& fb = j["flat_bonuses"];
+                        for (std::size_t i = 0; i < defs.size(); ++i) {
+                            m_perLevelCfg.flatBonuses[i] = fb.value(defs[i].key, 0);
+                        }
+                    }
+                    m_perLevelCfg.cannotBeFrozen = j.value("cannot_be_frozen", false);
+                    m_perLevelCfg.preventMonsterHeal = j.value("prevent_monster_heal", false);
+                }
+            } catch (const std::exception& ex) {
+                Logger::Instance().Warn(std::string("Failed to parse per_level_settings.json: ") + ex.what());
+            }
+        }
+    }
+    CorruptionHook::SetPerLevelSettings(m_perLevelCfg);
+}
+
+void Overlay::SavePerLevelSettings() const {
+    if (m_perLevelSettingsPath.empty()) {
+        return;
+    }
+    try {
+        nlohmann::json j = {
+            {"stats_per_level", m_perLevelCfg.statsPerLevel},
+            {"skills_per_level", m_perLevelCfg.skillsPerLevel},
+        };
+        nlohmann::json fb = nlohmann::json::object();
+        const auto& defs = CorruptionHook::GetPerLevelModDefs();
+        for (std::size_t i = 0; i < defs.size(); ++i) {
+            j[defs[i].key] = m_perLevelCfg.mods[i];
+            if (m_perLevelCfg.flatBonuses[i] != 0) {
+                fb[defs[i].key] = m_perLevelCfg.flatBonuses[i];
+            }
+        }
+        j["flat_bonuses"] = fb;
+        j["cannot_be_frozen"] = m_perLevelCfg.cannotBeFrozen;
+        j["prevent_monster_heal"] = m_perLevelCfg.preventMonsterHeal;
+        std::ofstream file(m_perLevelSettingsPath, std::ios::out | std::ios::trunc);
+        if (file.is_open()) {
+            file << j.dump(2) << "\n";
+        }
+    } catch (const std::exception& ex) {
+        Logger::Instance().Warn(std::string("Failed to save per_level_settings.json: ") + ex.what());
+    }
 }
 
 void Overlay::SyncSpawnerModValues() {
@@ -569,33 +637,59 @@ void Overlay::RenderArmedCursorIndicator() {
     draw->AddLine(p2, p3, IM_COL32(255, 220, 180, 255), 1.5f);
     draw->AddLine(p3, tip, IM_COL32(255, 220, 180, 255), 1.5f);
 
-    // "ARMED" badge with applied stats offset down-right
-    const std::string armedStats = CorruptionHook::GetCursorArmedStatsSummary();
+    // "ARMED" multi-line badge offset down-right:
+    //   ARMED
+    //   CORRUPTION | DESECRATION
+    //   <Pool>
+    //   <Stats>
+    const bool isDesecration = CorruptionHook::IsCursorArmedDesecration();
     const char* headerText = "ARMED";
+    const char* modeText = isDesecration ? "DESECRATION" : "CORRUPTION";
+    const std::string poolText = CorruptionHook::GetCursorArmedPoolName();
+    const std::string armedStats = CorruptionHook::GetCursorArmedStatsSummary();
+
     const ImVec2 headerSize = ImGui::CalcTextSize(headerText);
+    const ImVec2 modeSize = ImGui::CalcTextSize(modeText);
+    const ImVec2 poolSize = poolText.empty() ? ImVec2(0.0f, 0.0f) : ImGui::CalcTextSize(poolText.c_str());
     const ImVec2 statsSize = armedStats.empty() ? ImVec2(0.0f, 0.0f) : ImGui::CalcTextSize(armedStats.c_str());
-    const float badgeW = (statsSize.x > headerSize.x ? statsSize.x : headerSize.x);
-    const float badgeH = armedStats.empty()
-        ? headerSize.y
-        : (headerSize.y + 2.0f + statsSize.y);
+
+    float badgeW = headerSize.x;
+    if (modeSize.x > badgeW) badgeW = modeSize.x;
+    if (poolSize.x > badgeW) badgeW = poolSize.x;
+    if (statsSize.x > badgeW) badgeW = statsSize.x;
+
+    const float lineGap = 2.0f;
+    float badgeH = headerSize.y + lineGap + modeSize.y;
+    if (!poolText.empty()) badgeH += lineGap + poolSize.y;
+    if (!armedStats.empty()) badgeH += lineGap + statsSize.y;
+
+    const ImU32 bgCol = isDesecration ? IM_COL32(34, 10, 44, 232) : IM_COL32(40, 8, 8, 230);
+    const ImU32 borderCol = isDesecration ? IM_COL32(195, 95, 255, 240) : IM_COL32(255, 65, 65, 240);
+    const ImU32 modeCol = isDesecration ? IM_COL32(215, 130, 255, 255) : IM_COL32(255, 195, 85, 255);
 
     const ImVec2 labelPos(pos.x + 18.0f, pos.y + 18.0f);
     draw->AddRectFilled(
         ImVec2(labelPos.x - 5.0f, labelPos.y - 3.0f),
         ImVec2(labelPos.x + badgeW + 5.0f, labelPos.y + badgeH + 3.0f),
-        IM_COL32(40, 8, 8, 230),
+        bgCol,
         3.0f);
     draw->AddRect(
         ImVec2(labelPos.x - 5.0f, labelPos.y - 3.0f),
         ImVec2(labelPos.x + badgeW + 5.0f, labelPos.y + badgeH + 3.0f),
-        IM_COL32(255, 65, 65, 240),
+        borderCol,
         3.0f);
-    draw->AddText(labelPos, IM_COL32(255, 190, 190, 255), headerText);
+
+    float cy = labelPos.y;
+    draw->AddText(ImVec2(labelPos.x, cy), IM_COL32(255, 190, 190, 255), headerText);
+    cy += headerSize.y + lineGap;
+    draw->AddText(ImVec2(labelPos.x, cy), modeCol, modeText);
+    cy += modeSize.y + lineGap;
+    if (!poolText.empty()) {
+        draw->AddText(ImVec2(labelPos.x, cy), IM_COL32(220, 220, 235, 255), poolText.c_str());
+        cy += poolSize.y + lineGap;
+    }
     if (!armedStats.empty()) {
-        draw->AddText(
-            ImVec2(labelPos.x, labelPos.y + headerSize.y + 2.0f),
-            IM_COL32(255, 235, 220, 255),
-            armedStats.c_str());
+        draw->AddText(ImVec2(labelPos.x, cy), IM_COL32(255, 235, 220, 255), armedStats.c_str());
     }
 }
 
@@ -603,7 +697,7 @@ void Overlay::RenderDevInspectorWindow() {
     bool open = m_visible.load(std::memory_order_acquire);
     const ImGuiIO& io = ImGui::GetIO();
     const float defaultW = (io.DisplaySize.x > 0.0f) ? (io.DisplaySize.x * 0.5f) : 720.0f;
-    const float defaultH = (io.DisplaySize.y > 0.0f) ? (io.DisplaySize.y * 0.5f) : 520.0f;
+    const float defaultH = (io.DisplaySize.y > 0.0f) ? io.DisplaySize.y : 720.0f;
     ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(defaultW, defaultH), ImGuiCond_FirstUseEver);
     const ImGuiWindowFlags winFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse;
@@ -649,8 +743,8 @@ void Overlay::RenderDevInspectorWindow() {
     // Custom gothic tab strip
     const float tabAvail = ImGui::GetContentRegionAvail().x;
     const float tabGap = 6.0f;
-    const float tabW = (tabAvail - tabGap * 3.0f) / 4.0f;
-    if (m_theme.DrawGothicTab("Corruption Selector", m_activeTab == 0, tabW)) {
+    const float tabW = (tabAvail - tabGap * 4.0f) / 5.0f;
+    if (m_theme.DrawGothicTab("Corruption/Desecration", m_activeTab == 0, tabW)) {
         m_activeTab = 0;
     }
     ImGui::SameLine(0.0f, tabGap);
@@ -666,11 +760,29 @@ void Overlay::RenderDevInspectorWindow() {
         m_activeTab = 3;
         SyncCharacterFromSnapshot(false);
     }
+    ImGui::SameLine(0.0f, tabGap);
+    if (m_theme.DrawGothicTab("Portals", m_activeTab == 4, tabW)) {
+        m_activeTab = 4;
+    }
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::Spacing();
 
     if (m_activeTab == 0) {
+        const float subGap = 6.0f;
+        const float subW = (ImGui::GetContentRegionAvail().x - subGap) * 0.5f;
+        if (m_theme.DrawGothicTab("Corruption", m_corruptSubTab == 0, subW)) {
+            m_corruptSubTab = 0;
+        }
+        ImGui::SameLine(0.0f, subGap);
+        if (m_theme.DrawGothicTab("Desecration", m_corruptSubTab == 1, subW)) {
+            m_corruptSubTab = 1;
+        }
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+
+        if (m_corruptSubTab == 0) {
             if (ImGui::Button("Reload JSON")) {
                 ReloadCorruptionConfig();
             }
@@ -931,12 +1043,217 @@ void Overlay::RenderDevInspectorWindow() {
                     }
                 }
             }
+        } else {
+            // === DESECRATION (High-Rarity Amulet double-corruption pool, PD2 S10+) ===
+            const CorruptionPool* amuletPool = nullptr;
+            if (m_hasCorruptionCfg) {
+                for (const auto& p : m_corruptionCfg.pools) {
+                    if (p.id == "amulets") {
+                        amuletPool = &p;
+                        break;
+                    }
+                }
+            }
+            if (!amuletPool) {
+                ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "Amulets pool not found in corruption_pools.json.");
+            } else {
+                static constexpr std::array<int, 8> kDesecrationCorruptIds = {50, 42, 44, 62, 2, 45, 72, 51};
+                std::vector<const CorruptionOutcome*> dOutcomes;
+                for (int cid : kDesecrationCorruptIds) {
+                    for (const auto& o : amuletPool->outcomes) {
+                        if (o.corruptId == cid && !o.isBrick) {
+                            dOutcomes.push_back(&o);
+                            break;
+                        }
+                    }
+                }
+                if (dOutcomes.empty()) {
+                    ImGui::TextUnformatted("No desecration outcomes matched in Amulets pool.");
+                } else {
+                    if (m_selectedDesecrationIdx < 0 || m_selectedDesecrationIdx >= static_cast<int>(dOutcomes.size())) {
+                        m_selectedDesecrationIdx = 0;
+                    }
+                    auto syncDesecrationRolls = [&]() {
+                        const auto& sel = *dOutcomes[static_cast<std::size_t>(m_selectedDesecrationIdx)];
+                        m_desecrationRollValues.resize(sel.rolls.size());
+                        for (std::size_t i = 0; i < sel.rolls.size(); ++i) {
+                            m_desecrationRollValues[i] = sel.rolls[i].maxVal;
+                        }
+                    };
+                    if (m_desecrationRollValues.size() != dOutcomes[static_cast<std::size_t>(m_selectedDesecrationIdx)]->rolls.size()) {
+                        syncDesecrationRolls();
+                    }
+
+                    ImGui::TextDisabled("Applies a Desecration mod (Lucion / high-rarity amulet pool). Fails on non-amulets or already desecrated items.");
+                    ImGui::Spacing();
+                    if (ImGui::BeginTable("DesecrationOutcomesTable", 2, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_SizingStretchProp, ImVec2(0.0f, 230.0f))) {
+                        ImGui::TableSetupColumn("Outcome", ImGuiTableColumnFlags_WidthStretch, 0.42f);
+                        ImGui::TableSetupColumn("Rolls", ImGuiTableColumnFlags_WidthStretch, 0.58f);
+                        ImGui::TableHeadersRow();
+
+                        for (int i = 0; i < static_cast<int>(dOutcomes.size()); ++i) {
+                            const auto& o = *dOutcomes[static_cast<std::size_t>(i)];
+                            const std::string summary = FormatRollsSummary(o.rolls);
+                            const bool isSel = (i == m_selectedDesecrationIdx);
+
+                            ImGui::TableNextRow();
+                            ImGui::TableNextColumn();
+                            if (ImGui::Selectable(
+                                    o.label.c_str(),
+                                    isSel,
+                                    ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowOverlap)) {
+                                m_selectedDesecrationIdx = i;
+                                syncDesecrationRolls();
+                            }
+                            if (isSel) {
+                                ImGui::SetItemDefaultFocus();
+                            }
+
+                            ImGui::TableNextColumn();
+                            ImGui::TextUnformatted(summary.c_str());
+                        }
+                        ImGui::EndTable();
+                    }
+
+                    const auto& selected = *dOutcomes[static_cast<std::size_t>(m_selectedDesecrationIdx)];
+                    ImGui::Spacing();
+                    ImGui::Text("Selected: %s", selected.label.c_str());
+                    ImGui::TextDisabled("Rolls: %s", FormatRollsSummary(selected.rolls).c_str());
+
+                    if (!selected.rolls.empty() && m_cheatMode) {
+                        for (std::size_t rIdx = 0; rIdx < selected.rolls.size(); ++rIdx) {
+                            const auto& roll = selected.rolls[rIdx];
+                            int& val = m_desecrationRollValues[rIdx];
+                            const int lo = m_unlockValues ? roll.unlockedMin : roll.minVal;
+                            const int hi = m_unlockValues ? roll.unlockedMax : roll.maxVal;
+                            if (!m_unlockValues) {
+                                if (val < roll.minVal) val = roll.minVal;
+                                if (val > roll.maxVal) val = roll.maxVal;
+                            }
+                            if (lo < hi) {
+                                ImGui::PushID(static_cast<int>(rIdx + 300));
+                                ImGui::SliderInt(roll.stat.c_str(), &val, lo, hi, ("%d" + roll.unit).c_str());
+                                ImGui::PopID();
+                            }
+                        }
+                    }
+
+                    ImGui::Spacing();
+                    const bool cursorArmed = CorruptionHook::IsCursorArmed();
+                    const bool canArm = CorruptionHook::IsDirectSupported();
+                    if (!canArm) {
+                        ImGui::BeginDisabled();
+                    }
+                    if (m_theme.DrawPrimaryButton(cursorArmed ? "Re-Arm Cursor" : "Arm Cursor")) {
+                        static std::mt19937 rng{std::random_device{}()};
+                        CorruptionHook::DirectCorruptRequest req;
+                        req.poolName = "Amulets";
+                        req.allowedItemTypeIds = amuletPool->itemTypeIds;
+                        req.requireUnique = false;
+                        req.allowBaseMismatch = m_cheatMode && m_allowBaseMismatch;
+                        req.isDesecration = true;
+                        req.corruptId = selected.corruptId;
+                        req.isSockets = false;
+                        req.lockCorruption = m_cheatMode ? m_lockCorruption : true;
+
+                        std::ostringstream sumOss;
+                        std::ostringstream statsOss;
+                        sumOss << "Desecration: " << selected.label;
+                        if (!selected.rolls.empty()) {
+                            sumOss << " (";
+                            for (std::size_t rIdx = 0; rIdx < selected.rolls.size(); ++rIdx) {
+                                if (rIdx > 0) {
+                                    sumOss << ", ";
+                                    statsOss << ", ";
+                                }
+                                const auto& roll = selected.rolls[rIdx];
+                                int val = roll.minVal;
+                                if (!m_cheatMode) {
+                                    if (roll.minVal < roll.maxVal) {
+                                        std::uniform_int_distribution<int> dist(roll.minVal, roll.maxVal);
+                                        val = dist(rng);
+                                        sumOss << roll.minVal << '-' << roll.maxVal << roll.unit << ' ' << roll.stat;
+                                        statsOss << roll.minVal << '-' << roll.maxVal << roll.unit << ' ' << roll.stat;
+                                    } else {
+                                        val = roll.minVal;
+                                        sumOss << val << roll.unit << ' ' << roll.stat;
+                                        statsOss << val << roll.unit << ' ' << roll.stat;
+                                    }
+                                } else {
+                                    val = (rIdx < m_desecrationRollValues.size()) ? m_desecrationRollValues[rIdx] : roll.maxVal;
+                                    sumOss << val << roll.unit << ' ' << roll.stat;
+                                    statsOss << val << roll.unit << ' ' << roll.stat;
+                                }
+                                if (roll.propId >= 0) {
+                                    CorruptionHook::ArmedRoll ar;
+                                    ar.propId = roll.propId;
+                                    ar.rawValue = (roll.rawFixed > 0) ? roll.rawFixed : (val * roll.rawScale);
+                                    req.rolls.push_back(ar);
+                                }
+                            }
+                            sumOss << ")";
+                        } else {
+                            statsOss << selected.label;
+                        }
+                        req.summary = sumOss.str();
+                        req.statsSummary = statsOss.str();
+                        CorruptionHook::ArmCursor(req);
+                    }
+                    if (!canArm) {
+                        ImGui::EndDisabled();
+                    }
+                    if (cursorArmed) {
+                        ImGui::SameLine();
+                        if (ImGui::Button("Disarm")) {
+                            CorruptionHook::DisarmCursor();
+                        }
+                    }
+
+                    if (m_cheatMode) {
+                        ImGui::Checkbox("Lock Desecration", &m_lockCorruption);
+                        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
+                            ImGui::SetTooltip(
+                                "Marks the amulet as desecrated so no additional desecrations can be applied.\n"
+                                "Uncheck to apply stats without locking the item.");
+                        }
+                        ImGui::SameLine();
+                        if (ImGui::Checkbox("Unlock Values", &m_unlockValues)) {
+                            if (!m_unlockValues) {
+                                ClampRollValuesToActiveRange();
+                                for (std::size_t rIdx = 0; rIdx < selected.rolls.size() && rIdx < m_desecrationRollValues.size(); ++rIdx) {
+                                    if (m_desecrationRollValues[rIdx] < selected.rolls[rIdx].minVal)
+                                        m_desecrationRollValues[rIdx] = selected.rolls[rIdx].minVal;
+                                    if (m_desecrationRollValues[rIdx] > selected.rolls[rIdx].maxVal)
+                                        m_desecrationRollValues[rIdx] = selected.rolls[rIdx].maxVal;
+                                }
+                            }
+                        }
+                        ImGui::SameLine();
+                        ImGui::Checkbox("Allow Base Mismatch", &m_allowBaseMismatch);
+                        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
+                            ImGui::SetTooltip("Allows applying a desecration onto a non-amulet item.");
+                        }
+                    }
+
+                    const std::string lastResult = CorruptionHook::GetLastDirectResult();
+                    if (!lastResult.empty()) {
+                        if (CorruptionHook::IsLastDirectResultError()) {
+                            ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f), "%s", lastResult.c_str());
+                        } else {
+                            ImGui::TextUnformatted(lastResult.c_str());
+                        }
+                    }
+                }
+            }
+        }
     } else if (m_activeTab == 1) {
         RenderRollItemTab();
     } else if (m_activeTab == 2) {
         RenderItemSpawnerTab();
     } else if (m_activeTab == 3) {
         RenderCharacterTab();
+    } else if (m_activeTab == 4) {
+        RenderPortalsTab();
     }
 
     ImGui::End();
@@ -2188,17 +2505,21 @@ void Overlay::RenderCharacterTab() {
 
     // Sub-section buttons
     const float subGap = 6.0f;
-    const float subW = (ImGui::GetContentRegionAvail().x - subGap * 2.0f) / 3.0f;
+    const float subW = (ImGui::GetContentRegionAvail().x - subGap * 3.0f) / 4.0f;
     if (m_theme.DrawGothicTab("Stats/Skills", m_charSubTab == 0, subW)) {
         m_charSubTab = 0;
     }
     ImGui::SameLine(0.0f, subGap);
-    if (m_theme.DrawGothicTab("Quests", m_charSubTab == 1, subW)) {
+    if (m_theme.DrawGothicTab("Bonus Stats", m_charSubTab == 1, subW)) {
         m_charSubTab = 1;
     }
     ImGui::SameLine(0.0f, subGap);
-    if (m_theme.DrawGothicTab("Waypoints", m_charSubTab == 2, subW)) {
+    if (m_theme.DrawGothicTab("Quests", m_charSubTab == 2, subW)) {
         m_charSubTab = 2;
+    }
+    ImGui::SameLine(0.0f, subGap);
+    if (m_theme.DrawGothicTab("Waypoints", m_charSubTab == 3, subW)) {
+        m_charSubTab = 3;
     }
     ImGui::Spacing();
     ImGui::Separator();
@@ -2209,10 +2530,12 @@ void Overlay::RenderCharacterTab() {
 
     if (ImGui::BeginChild("CharacterTabBody", ImVec2(0.0f, bodyHeight > 120.0f ? bodyHeight : 120.0f), false)) {
         if (m_charSubTab == 0) {
-            // === STATS / SKILLS (vertical 2-column split) ===
-            if (ImGui::BeginTable("CharStatsSkillsSplit", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp)) {
-                ImGui::TableSetupColumn("Attributes", ImGuiTableColumnFlags_WidthStretch, 0.36f);
-                ImGui::TableSetupColumn("Skills", ImGuiTableColumnFlags_WidthStretch, 0.64f);
+            // === STATS / SKILLS (4-column split: Attributes | Skill Tree | Per-Level Settings | Applied) ===
+            if (ImGui::BeginTable("CharStatsSkillsSplit", 4, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp)) {
+                ImGui::TableSetupColumn("Attributes", ImGuiTableColumnFlags_WidthStretch, 0.21f);
+                ImGui::TableSetupColumn("Skills", ImGuiTableColumnFlags_WidthStretch, 0.37f);
+                ImGui::TableSetupColumn("PerLevel", ImGuiTableColumnFlags_WidthStretch, 0.23f);
+                ImGui::TableSetupColumn("PerLevelApplied", ImGuiTableColumnFlags_WidthStretch, 0.19f);
                 ImGui::TableNextRow();
 
                 // Left column: Respec + Attributes
@@ -2241,16 +2564,29 @@ void Overlay::RenderCharacterTab() {
                     ImGui::SameLine();
                     ImGui::TextDisabled("(Cheat)");
                 }
+                ImGui::TextDisabled("Click +/-: 1 | Ctrl: 5");
+                ImGui::TextDisabled("Shift: 20 | Ctrl+Shift: 100");
+
+                const ImGuiIO& io = ImGui::GetIO();
+                const int attrStep = (io.KeyCtrl && io.KeyShift) ? 100 : (io.KeyShift ? 20 : (io.KeyCtrl ? 5 : 1));
+
+                bool statsCommit = false;
+                auto markStatsCommit = [&](bool changed) {
+                    if ((changed && !ImGui::IsItemActive()) || ImGui::IsItemDeactivatedAfterEdit()) {
+                        statsCommit = true;
+                    }
+                };
 
                 ImGui::PushItemWidth(135.0f);
-                ImGui::InputInt("Strength", &m_charStr);
-                ImGui::InputInt("Dexterity", &m_charDex);
-                ImGui::InputInt("Energy", &m_charEnr);
-                ImGui::InputInt("Vitality", &m_charVit);
+                markStatsCommit(ImGui::InputInt("Strength", &m_charStr, attrStep, attrStep));
+                markStatsCommit(ImGui::InputInt("Dexterity", &m_charDex, attrStep, attrStep));
+                markStatsCommit(ImGui::InputInt("Energy", &m_charEnr, attrStep, attrStep));
+                markStatsCommit(ImGui::InputInt("Vitality", &m_charVit, attrStep, attrStep));
                 ImGui::Spacing();
 
                 const int prevLevel = m_charLevel;
-                if (ImGui::InputInt("Level", &m_charLevel)) {
+                const bool lvlChanged = ImGui::InputInt("Level", &m_charLevel, attrStep, attrStep);
+                if (lvlChanged) {
                     if (m_charLevel < 1) m_charLevel = 1;
                     if (m_charLevel > 99) m_charLevel = 99;
                     if (m_charLevel != prevLevel && m_hasCharCfg &&
@@ -2258,6 +2594,7 @@ void Overlay::RenderCharacterTab() {
                         m_charExp = m_charCfg.experienceTable[static_cast<std::size_t>(m_charLevel - 1)];
                     }
                 }
+                markStatsCommit(lvlChanged);
 
                 // Experience display: current / max for current level / max at level 99
                 uint32_t lvlMaxExp = 0;
@@ -2267,7 +2604,8 @@ void Overlay::RenderCharacterTab() {
                     lvlMaxExp = m_charCfg.experienceTable[static_cast<std::size_t>(lvlIdx)];
                     max99Exp = m_charCfg.experienceTable[98];
                 }
-                if (ImGui::InputScalar("Experience", ImGuiDataType_U64, &m_charExp)) {
+                const bool expChanged = ImGui::InputScalar("Experience", ImGuiDataType_U64, &m_charExp);
+                if (expChanged) {
                     if (max99Exp > 0 && m_charExp > static_cast<uint64_t>(max99Exp)) {
                         m_charExp = static_cast<uint64_t>(max99Exp);
                     }
@@ -2285,11 +2623,12 @@ void Overlay::RenderCharacterTab() {
                         lvlMaxExp = m_charCfg.experienceTable[static_cast<std::size_t>(lvlIdx)];
                     }
                 }
+                markStatsCommit(expChanged);
                 ImGui::TextDisabled("XP: %u / %u / %u", static_cast<uint32_t>(m_charExp), lvlMaxExp, max99Exp);
                 ImGui::Spacing();
 
-                ImGui::InputInt("Unused Stat Pts", &m_charStatPts);
-                ImGui::InputInt("Unused Skill Pts", &m_charSkillPts);
+                markStatsCommit(ImGui::InputInt("Unused Stat Pts", &m_charStatPts, attrStep, attrStep));
+                markStatsCommit(ImGui::InputInt("Unused Skill Pts", &m_charSkillPts, attrStep, attrStep));
                 ImGui::PopItemWidth();
 
                 if (m_charStr < 0) m_charStr = 0;
@@ -2301,8 +2640,7 @@ void Overlay::RenderCharacterTab() {
                 if (m_charLevel < 1) m_charLevel = 1;
                 if (m_charLevel > 99) m_charLevel = 99;
 
-                ImGui::Spacing();
-                if (m_theme.DrawPrimaryButton("Apply Stats")) {
+                auto applyStatsNow = [&]() {
                     CorruptionHook::CharacterStatsRequest req;
                     req.strength = m_charStr;
                     req.dexterity = m_charDex;
@@ -2320,10 +2658,14 @@ void Overlay::RenderCharacterTab() {
                             : m_charCfg.experienceTable[98];
                     }
                     CorruptionHook::QueueApplyStats(req);
+                };
+
+                if (statsCommit) {
+                    applyStatsNow();
                 }
                 ImGui::EndDisabled();
 
-                // Right column: Mini Skill Tree
+                // Middle column: Mini Skill Tree
                 ImGui::TableSetColumnIndex(1);
                 ImGui::BeginDisabled(!m_cheatMode);
                 ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Skill Tree");
@@ -2364,17 +2706,21 @@ void Overlay::RenderCharacterTab() {
                                                     int& val = m_charSkillEdits[sk.id];
                                                     ImGui::PushID(sk.id);
                                                     ImGui::TextUnformatted(sk.name.c_str());
-                                                    ImGui::PushItemWidth(74.0f);
-                                                    if (ImGui::InputInt("##lvl", &val, 1, 5)) {
+                                                    ImGui::PushItemWidth(96.0f);
+                                                    const bool skChanged = ImGui::InputInt("##lvl", &val, 1, 5);
+                                                    if (skChanged) {
                                                         if (val < 0) val = 0;
                                                         if (val > 99) val = 99;
+                                                    }
+                                                    if ((skChanged && !ImGui::IsItemActive()) || ImGui::IsItemDeactivatedAfterEdit()) {
+                                                        CorruptionHook::QueueApplySkills({{sk.id, val}});
                                                     }
                                                     ImGui::PopItemWidth();
                                                     ImGui::PopID();
                                                 }
                                             }
                                             if (!found) {
-                                                ImGui::Dummy(ImVec2(0.0f, 32.0f));
+                                                ImGui::Dummy(ImVec2(0.0f, 30.0f));
                                             }
                                         }
                                     }
@@ -2385,23 +2731,183 @@ void Overlay::RenderCharacterTab() {
                         }
                         ImGui::EndTabBar();
                     }
-                    ImGui::Spacing();
-                    if (m_theme.DrawPrimaryButton("Apply Skills")) {
-                        std::vector<std::pair<int, int>> out;
-                        out.reserve(clsDef->skills.size());
-                        for (const auto& sk : clsDef->skills) {
-                            auto it = m_charSkillEdits.find(sk.id);
-                            const int val = (it != m_charSkillEdits.end()) ? it->second : 0;
-                            out.emplace_back(sk.id, val);
+                }
+                ImGui::EndDisabled();
+
+                // Column 2: Per Level Settings (scrollable, greyed out in Vanilla)
+                ImGui::TableSetColumnIndex(2);
+                ImGui::BeginDisabled(!m_cheatMode);
+                ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Per Level Settings");
+                ImGui::SameLine();
+                bool plCommit = false;
+                if (ImGui::SmallButton("Default")) {
+                    m_perLevelCfg = {};
+                    plCommit = true;
+                }
+                if (!m_cheatMode) {
+                    ImGui::SameLine();
+                    ImGui::TextDisabled("(Cheat)");
+                }
+                const auto& plDefs = CorruptionHook::GetPerLevelModDefs();
+                if (ImGui::BeginChild("PerLevelSettingsScroll", ImVec2(0.0f, 0.0f), false)) {
+                    auto drawPlField = [&](const char* label, double* val) {
+                        ImGui::PushItemWidth(96.0f);
+                        const bool changed = ImGui::InputDouble(label, val, 0.1, 1.0, "%.2f");
+                        if (changed && *val < 0.0) {
+                            *val = 0.0;
                         }
-                        CorruptionHook::QueueApplySkills(out);
+                        if ((changed && !ImGui::IsItemActive()) || ImGui::IsItemDeactivatedAfterEdit()) {
+                            plCommit = true;
+                        }
+                        ImGui::PopItemWidth();
+                    };
+                    drawPlField("Stats", &m_perLevelCfg.statsPerLevel);
+                    drawPlField("Skills", &m_perLevelCfg.skillsPerLevel);
+                    ImGui::Separator();
+                    for (std::size_t i = 0; i < plDefs.size(); ++i) {
+                        ImGui::PushID(static_cast<int>(i + 900));
+                        drawPlField(plDefs[i].label, &m_perLevelCfg.mods[i]);
+                        ImGui::PopID();
                     }
                 }
+                ImGui::EndChild();
+                if (plCommit) {
+                    CorruptionHook::SetPerLevelSettings(m_perLevelCfg);
+                    SavePerLevelSettings();
+                }
+                ImGui::EndDisabled();
+
+                // Column 3: Permanently greyed-out Per Level Bonuses Applied
+                ImGui::TableSetColumnIndex(3);
+                const int lvlsGained = (snap.level > 1) ? (snap.level - 1) : 0;
+                auto wholeBonus = [&](double rate) {
+                    return static_cast<int>(std::floor(lvlsGained * rate + 1e-9));
+                };
+                static constexpr int kClassBaseStats[7] = {80, 80, 80, 85, 85, 80, 85};
+                const int baseStats = (snap.classId >= 0 && snap.classId < 7) ? kClassBaseStats[snap.classId] : 80;
+                int lamEsenCnt = 0, denCnt = 0, radCnt = 0, izualCnt = 0;
+                for (int d = 0; d < 3; ++d) {
+                    const auto& qd = snap.quests[static_cast<std::size_t>(d)];
+                    if (qd[1]) ++denCnt;
+                    if (qd[9]) ++radCnt;
+                    if (qd[17]) ++lamEsenCnt;
+                    if (qd[25]) ++izualCnt;
+                }
+                const int actualTotalStats = snap.strength + snap.dexterity + snap.energy + snap.vitality + snap.statPoints;
+                const int vanillaStats = baseStats + lvlsGained * 5 + lamEsenCnt * 5;
+                const int curStatsVsVanilla = actualTotalStats - vanillaStats;
+
+                int allocatedSkills = 0;
+                if (clsDef) {
+                    for (const auto& kv : snap.skills) {
+                        for (const auto& sk : clsDef->skills) {
+                            if (sk.id == kv.first) {
+                                allocatedSkills += kv.second;
+                                break;
+                            }
+                        }
+                    }
+                }
+                const int actualTotalSkills = allocatedSkills + snap.skillPoints;
+                const int vanillaSkills = lvlsGained + denCnt + radCnt + izualCnt * 2;
+                const int curSkillsVsVanilla = actualTotalSkills - vanillaSkills;
+
+                const int nextLvlStats = (snap.level < 99)
+                    ? (static_cast<int>(std::floor(snap.level * m_perLevelCfg.statsPerLevel + 1e-9)) - wholeBonus(m_perLevelCfg.statsPerLevel))
+                    : 0;
+                const int nextLvlSkills = (snap.level < 99)
+                    ? (static_cast<int>(std::floor(snap.level * m_perLevelCfg.skillsPerLevel + 1e-9)) - wholeBonus(m_perLevelCfg.skillsPerLevel))
+                    : 0;
+                const int respecStatsVsVanilla = wholeBonus(m_perLevelCfg.statsPerLevel) - lvlsGained * 5;
+                const int respecSkillsVsVanilla = wholeBonus(m_perLevelCfg.skillsPerLevel) - lvlsGained * 1;
+
+                ImGui::BeginDisabled(true);
+                ImGui::TextUnformatted("Per Level Bonuses Applied");
+                if (ImGui::BeginChild("PerLevelAppliedScroll", ImVec2(0.0f, 0.0f), false)) {
+                    ImGui::TextUnformatted("Stats / Skills vs Vanilla");
+                    ImGui::Text("Current:  %+d st | %+d sk", curStatsVsVanilla, curSkillsVsVanilla);
+                    ImGui::Text("Next Lvl: +%d st | +%d sk", nextLvlStats, nextLvlSkills);
+                    ImGui::Text("Respec:   %+d st | %+d sk", respecStatsVsVanilla, respecSkillsVsVanilla);
+                    ImGui::Spacing();
+                    ImGui::Separator();
+                    ImGui::Spacing();
+                    ImGui::TextUnformatted("Bonuses Applied Live");
+                    ImGui::TextWrapped("(Updates immediately at whole numbers)");
+                    for (std::size_t i = 0; i < plDefs.size(); ++i) {
+                        const int val = wholeBonus(m_perLevelCfg.mods[i]);
+                        ImGui::Text("%s: +%d%s", plDefs[i].label, val, plDefs[i].unit);
+                    }
+                }
+                ImGui::EndChild();
                 ImGui::EndDisabled();
 
                 ImGui::EndTable();
             }
         } else if (m_charSubTab == 1) {
+            // === BONUS STATS (flat stats unrelated to level-ups, greyed out in Vanilla) ===
+            ImGui::BeginDisabled(!m_cheatMode);
+            ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Bonus Stats");
+            ImGui::SameLine();
+            ImGui::TextDisabled("(Updates immediately)");
+            if (!m_cheatMode) {
+                ImGui::SameLine();
+                ImGui::TextDisabled("(Cheat)");
+            }
+            const auto& plDefs = CorruptionHook::GetPerLevelModDefs();
+            bool fbCommit = false;
+            ImGui::SameLine(0.0f, 16.0f);
+            if (ImGui::SmallButton("Clear All")) {
+                m_perLevelCfg.flatBonuses = {};
+                m_perLevelCfg.cannotBeFrozen = false;
+                m_perLevelCfg.preventMonsterHeal = false;
+                fbCommit = true;
+            }
+            ImGui::Spacing();
+
+            // Boolean bonuses (not applicable to per-level)
+            if (ImGui::Checkbox("Cannot Be Frozen", &m_perLevelCfg.cannotBeFrozen)) {
+                fbCommit = true;
+            }
+            ImGui::SameLine(0.0f, 20.0f);
+            if (ImGui::Checkbox("Prevent Monster Heal", &m_perLevelCfg.preventMonsterHeal)) {
+                fbCommit = true;
+            }
+            ImGui::Separator();
+            ImGui::Spacing();
+
+            if (ImGui::BeginChild("BonusStatsScroll", ImVec2(0.0f, 0.0f), false)) {
+                for (std::size_t i = 0; i < plDefs.size(); ++i) {
+                    ImGui::PushID(static_cast<int>(i + 1500));
+                    int& val = m_perLevelCfg.flatBonuses[i];
+                    ImGui::AlignTextToFramePadding();
+                    ImGui::Text("%s", plDefs[i].label);
+                    ImGui::SameLine(175.0f);
+                    ImGui::PushItemWidth(165.0f);
+                    const bool changed = ImGui::InputInt("##fb", &val, 1, 10);
+                    if ((changed && !ImGui::IsItemActive()) || ImGui::IsItemDeactivatedAfterEdit()) {
+                        fbCommit = true;
+                    }
+                    ImGui::PopItemWidth();
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton("+1")) { val += 1; fbCommit = true; }
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton("+5")) { val += 5; fbCommit = true; }
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton("+10")) { val += 10; fbCommit = true; }
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton("+100")) { val += 100; fbCommit = true; }
+                    ImGui::SameLine();
+                    if (ImGui::SmallButton("Clear")) { val = 0; fbCommit = true; }
+                    ImGui::PopID();
+                }
+            }
+            ImGui::EndChild();
+            if (fbCommit) {
+                CorruptionHook::SetPerLevelSettings(m_perLevelCfg);
+                SavePerLevelSettings();
+            }
+            ImGui::EndDisabled();
+        } else if (m_charSubTab == 2) {
             // === QUESTS (compact 5-column layout, fits default GUI size) ===
             ImGui::BeginDisabled(!m_cheatMode);
             ImGui::TextUnformatted("Diff:");
@@ -2465,10 +2971,10 @@ void Overlay::RenderCharacterTab() {
                 {20, "Golden Bird"}, {21, "Travincal"}, {22, "Mephisto (A3)"},
             };
             static const QuestEntry kAct4[] = {
-                {25, "Izual"}, {26, "Diablo (A4)"}, {27, "Hell's Forge"},
+                {25, "Izual"}, {27, "Hell's Forge"}, {26, "Diablo (A4)"},
             };
             static const QuestEntry kAct5[] = {
-                {35, "Shenk (A5Q1)"}, {36, "Mt. Arreat"}, {37, "Anya (Ice)"},
+                {35, "Shenk"}, {36, "Mt. Arreat"}, {37, "Anya"},
                 {38, "Nihlathak"}, {39, "Ancients"}, {40, "Baal (A5)"},
             };
             static const ActQuests kActs[5] = {
@@ -2579,20 +3085,105 @@ void Overlay::RenderCharacterTab() {
                 }
                 ImGui::BeginDisabled((!m_unlockQuestRewards && allMaxed) || !m_cheatMode);
                 if (m_theme.DrawPrimaryButton("Grant All (1 Diff)")) {
+                    uint32_t mask = 0;
                     for (int r = 0; r < 6; ++r) {
-                        if (m_questRewardRedeems[static_cast<std::size_t>(r)] < 3) {
-                            ++m_questRewardRedeems[static_cast<std::size_t>(r)];
+                        if (m_unlockQuestRewards || m_questRewardRedeems[static_cast<std::size_t>(r)] < 3) {
+                            mask |= (1u << r);
+                            if (m_questRewardRedeems[static_cast<std::size_t>(r)] < 3) {
+                                ++m_questRewardRedeems[static_cast<std::size_t>(r)];
+                            }
                         }
                     }
-                    CorruptionHook::QueueGrantQuestReward(CorruptionHook::QuestRewardType::AllOneDifficulty);
+                    if (mask != 0) {
+                        CorruptionHook::QueueGrantQuestRewardsMask(mask);
+                    }
                 }
                 ImGui::EndDisabled();
                 ImGui::EndTable();
             }
 
+            ImGui::Spacing();
+            ImGui::Separator();
+            ImGui::Spacing();
+
+            // Quest Item Spawner (verified PD2 S14 class IDs; Pandemonium & Token excluded)
+            ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Quest Item Spawner");
+            if (!m_cheatMode) {
+                ImGui::SameLine();
+                ImGui::TextDisabled("(Cheat)");
+            } else {
+                const std::string lastRollMsg = CorruptionHook::GetLastItemRollResult();
+                if (!lastRollMsg.empty()) {
+                    ImGui::SameLine(0.0f, 14.0f);
+                    const bool rollErr = CorruptionHook::IsLastItemRollError();
+                    ImGui::TextColored(
+                        rollErr ? ImVec4(1.0f, 0.35f, 0.35f, 1.0f) : ImVec4(0.35f, 0.90f, 0.45f, 1.0f),
+                        "%s", lastRollMsg.c_str());
+                }
+            }
+            struct QuestItemDef { int classId; const char* name; };
+            static const QuestItemDef kQiAct1[] = {
+                {539, "Scroll of Inifuss"}, {540, "Key to Cairn Stones"},
+                {89, "Horadric Malus"}, {88, "Wirt's Leg"},
+            };
+            static const QuestItemDef kQiAct2[] = {
+                {567, "Book of Skill"}, {564, "Horadric Cube"},
+                {92, "Staff of Kings"}, {536, "Viper Amulet"}, {91, "Horadric Staff"},
+            };
+            static const QuestItemDef kQiAct3[] = {
+                {561, "Jade Figurine"}, {562, "Golden Bird"}, {560, "Potion of Life"},
+                {87, "Gidbinn"}, {563, "Lam Esen's Tome"}, {566, "Mephisto Soulstone"},
+                {568, "Khalim's Eye"}, {570, "Khalim's Brain"}, {569, "Khalim's Heart"},
+                {173, "Khalim's Flail"}, {174, "Khalim's Will"},
+            };
+            static const QuestItemDef kQiAct4[] = {
+                {90, "Hellforge Hammer"},
+            };
+            static const QuestItemDef kQiAct5[] = {
+                {659, "Malah's Potion"}, {661, "Scroll of Resistance"},
+            };
+            const bool canSpawnQi = CorruptionHook::IsItemRollSupported() && snap.inGame;
+            auto drawQiCol = [&](const char* title, const QuestItemDef* items, int count) {
+                ImGui::TextColored(ImVec4(0.78f, 0.70f, 0.47f, 1.0f), "%s", title);
+                ImGui::BeginDisabled(!canSpawnQi || !m_cheatMode);
+                for (int i = 0; i < count; ++i) {
+                    if (ImGui::Button(items[i].name, ImVec2(-1.0f, 0.0f))) {
+                        CorruptionHook::ItemRollRequest req;
+                        req.classId = items[i].classId;
+                        req.quality = 2; // Normal
+                        req.itemLevel = 1;
+                        req.identified = true;
+                        req.summary = items[i].name;
+                        CorruptionHook::QueueItemRoll(req);
+                    }
+                }
+                ImGui::EndDisabled();
+            };
+
+            if (ImGui::BeginTable("QuestItemSpawnerTable", 4, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame)) {
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+                drawQiCol("Act 1", kQiAct1, 4);
+                ImGui::Spacing();
+                drawQiCol("Act 4", kQiAct4, 1);
+
+                ImGui::TableSetColumnIndex(1);
+                drawQiCol("Act 2", kQiAct2, 5);
+                ImGui::Spacing();
+                drawQiCol("Act 5", kQiAct5, 2);
+
+                ImGui::TableSetColumnIndex(2);
+                drawQiCol("Act 3 (Part 1)", kQiAct3, 6);
+
+                ImGui::TableSetColumnIndex(3);
+                drawQiCol("Act 3 (Khalim)", kQiAct3 + 6, 5);
+
+                ImGui::EndTable();
+            }
+
             ImGui::PopStyleVar(2);
             ImGui::EndDisabled();
-        } else if (m_charSubTab == 2) {
+        } else if (m_charSubTab == 3) {
             // === WAYPOINTS (5-column layout, greyed out in Vanilla) ===
             ImGui::BeginDisabled(!m_cheatMode);
             ImGui::TextUnformatted("Difficulty:");
@@ -2685,6 +3276,187 @@ void Overlay::RenderCharacterTab() {
         ImGui::TextColored(
             isErr ? ImVec4(1.0f, 0.35f, 0.35f, 1.0f) : ImVec4(0.35f, 0.90f, 0.45f, 1.0f),
             "%s", lastCharMsg.c_str());
+    }
+}
+
+void Overlay::RenderPortalsTab() {
+    const CorruptionHook::CharacterSnapshot snap = CorruptionHook::GetCharacterSnapshot();
+    const bool portalsOk = CorruptionHook::IsPortalsSupported();
+    const bool uberOk = CorruptionHook::IsUberPortalsSupported();
+    const bool spawnOk = CorruptionHook::IsSpawnBossSupported();
+    if (!snap.inGame) {
+        ImGui::Spacing();
+        ImGui::TextDisabled("Enter a single-player game to use portals, town teleports, or boss spawning.");
+        return;
+    }
+
+    if (!portalsOk) {
+        ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f),
+            "Portal/teleport functions unavailable for this D2Game.dll version.");
+    }
+
+    // Top bar: Teleport Home
+    ImGui::BeginDisabled(!portalsOk);
+    ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Teleport Home:");
+    struct TownDef { int levelId; const char* label; };
+    static constexpr TownDef kTowns[5] = {
+        {1, "Act 1 Town"}, {40, "Act 2 Town"}, {75, "Act 3 Town"}, {103, "Act 4 Town"}, {109, "Act 5 Town"},
+    };
+    for (int i = 0; i < 5; ++i) {
+        ImGui::SameLine();
+        if (ImGui::SmallButton(kTowns[i].label)) {
+            CorruptionHook::QueueTeleportToTown(kTowns[i].levelId, kTowns[i].label);
+        }
+    }
+    ImGui::EndDisabled();
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    const float bottomReserve = 30.0f;
+    const float bodyHeight = ImGui::GetContentRegionAvail().y - bottomReserve;
+
+    struct PortalDef { int levelId; const char* label; };
+    struct BossDef { int monsterId; const char* label; };
+
+    struct UberPortalDef { int levelId; const char* label; bool tiered; };
+    static constexpr UberPortalDef kUberPortals[] = {
+        {185, "Uber Tristram", false},
+        {168, "Uber Ancients", false},
+        {137, "Diablo Clone", true},
+        {161, "Rathma", true},
+        {188, "Lucion", true},
+    };
+    static constexpr PortalDef kUberDirectTeleports[] = {
+        {189, "Temple of the Triune (Vault)"},
+    };
+    static constexpr PortalDef kActBossPortals[] = {
+        {37, "Andariel (Catacombs 4)"},
+        {73, "Duriel (Tal Rasha's Chamber)"},
+        {102, "Mephisto (Durance 3)"},
+        {108, "Diablo (Chaos Sanctuary)"},
+        {132, "Baal (Worldstone Chamber)"},
+    };
+    static constexpr BossDef kBossSpawns[] = {
+        {156, "Andariel"}, {211, "Duriel"}, {242, "Mephisto"}, {243, "Diablo"}, {545, "Baal"},
+    };
+    static constexpr PortalDef kSubAreaPortals[] = {
+        {39, "Cow Level (Moo Moo Farm)"},
+        {38, "Tristram"},
+        {125, "Abaddon (Act 5 Red Portal)"},
+        {126, "Pit of Acheron (Act 5)"},
+        {127, "Infernal Pit (Act 5)"},
+    };
+
+    const bool inAct5 = (snap.currentAct == 4);
+
+    if (ImGui::BeginChild("PortalsTabBody", ImVec2(0.0f, bodyHeight > 120.0f ? bodyHeight : 120.0f), false)) {
+        if (ImGui::BeginTable("PortalsMainGrid", 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame)) {
+            ImGui::TableNextRow();
+
+            // Column 0: Uber Bosses
+            ImGui::TableSetColumnIndex(0);
+            ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Uber Bosses");
+            if (!inAct5) {
+                ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.35f, 1.0f), "Must be in Act 5");
+            }
+            if (!uberOk) {
+                ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f),
+                    "PD2 Uber portal functions unavailable.");
+            }
+            ImGui::BeginDisabled(!uberOk || !inAct5);
+            for (const auto& p : kUberPortals) {
+                if (!p.tiered) {
+                    if (ImGui::Button(p.label, ImVec2(-1.0f, 0.0f))) {
+                        CorruptionHook::QueueOpenUberPortal(p.levelId, m_uberTier, p.label);
+                    }
+                }
+            }
+            ImGui::Spacing();
+            ImGui::TextUnformatted("Tier:");
+            ImGui::SameLine();
+            ImGui::RadioButton("T0", &m_uberTier, 0);
+            ImGui::SameLine();
+            ImGui::RadioButton("T1", &m_uberTier, 1);
+            ImGui::SameLine();
+            ImGui::RadioButton("T2", &m_uberTier, 2);
+            for (const auto& p : kUberPortals) {
+                if (p.tiered) {
+                    if (ImGui::Button(p.label, ImVec2(-1.0f, 0.0f))) {
+                        std::string label = std::string(p.label) + " (T" + std::to_string(m_uberTier) + ")";
+                        CorruptionHook::QueueOpenUberPortal(p.levelId, m_uberTier, label);
+                    }
+                }
+            }
+            ImGui::EndDisabled();
+            ImGui::Spacing();
+            ImGui::Separator();
+            ImGui::Spacing();
+            ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Direct Teleport");
+            ImGui::BeginDisabled(!portalsOk || !inAct5);
+            for (const auto& p : kUberDirectTeleports) {
+                if (ImGui::Button(p.label, ImVec2(-1.0f, 0.0f))) {
+                    CorruptionHook::QueueTeleportToTown(p.levelId, p.label);
+                }
+            }
+            ImGui::EndDisabled();
+            ImGui::Spacing();
+            ImGui::TextWrapped(
+                "Note: Uber portals open in Harrogath using ProjectDiablo.dll's native portal "
+                "handler with the selected tier (T0-T2 for Diablo Clone, Rathma, and Lucion).");
+
+            // Column 1: Act Bosses + Spawn Boss
+            ImGui::TableSetColumnIndex(1);
+            ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Act Bosses");
+            ImGui::BeginDisabled(!portalsOk);
+            for (const auto& p : kActBossPortals) {
+                if (ImGui::Button(p.label, ImVec2(-1.0f, 0.0f))) {
+                    CorruptionHook::QueueTeleportToTown(p.levelId, p.label);
+                }
+            }
+            ImGui::EndDisabled();
+            ImGui::Spacing();
+            ImGui::Separator();
+            ImGui::Spacing();
+            ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Spawn Boss (Near Player)");
+            ImGui::BeginDisabled(!spawnOk);
+            if (ImGui::BeginTable("SpawnBossGrid", 2, ImGuiTableFlags_SizingStretchSame)) {
+                for (std::size_t i = 0; i < sizeof(kBossSpawns) / sizeof(kBossSpawns[0]); ++i) {
+                    if (i % 2 == 0) ImGui::TableNextRow();
+                    ImGui::TableSetColumnIndex(static_cast<int>(i % 2));
+                    if (ImGui::Button(kBossSpawns[i].label, ImVec2(-1.0f, 0.0f))) {
+                        CorruptionHook::QueueSpawnBoss(kBossSpawns[i].monsterId, kBossSpawns[i].label);
+                    }
+                }
+                ImGui::EndTable();
+            }
+            ImGui::EndDisabled();
+            ImGui::TextWrapped("Spawns the boss nearby without needing to reset the level.");
+
+            // Column 2: Areas
+            ImGui::TableSetColumnIndex(2);
+            ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Areas");
+            ImGui::BeginDisabled(!portalsOk);
+            for (const auto& p : kSubAreaPortals) {
+                if (ImGui::Button(p.label, ImVec2(-1.0f, 0.0f))) {
+                    CorruptionHook::QueueTeleportToTown(p.levelId, p.label);
+                }
+            }
+            ImGui::EndDisabled();
+
+            ImGui::EndTable();
+        }
+    }
+    ImGui::EndChild();
+
+    ImGui::Separator();
+    const std::string lastPortalMsg = CorruptionHook::GetLastPortalResult();
+    if (!lastPortalMsg.empty()) {
+        const bool isErr = CorruptionHook::IsLastPortalError();
+        ImGui::TextColored(
+            isErr ? ImVec4(1.0f, 0.35f, 0.35f, 1.0f) : ImVec4(0.35f, 0.90f, 0.45f, 1.0f),
+            "%s", lastPortalMsg.c_str());
     }
 }
 

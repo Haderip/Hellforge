@@ -9,10 +9,11 @@
 
 ## Features
 
-- **Corruption Selector**
-  - Browse all Season 14 corruption pools and outcomes with accurate roll ranges.
-  - Armed-cursor mode: click the item in your inventory to apply the selected corruption directly without cubing.
-  - **Vanilla / Cheat** mode toggle: Cheat mode reveals **Lock Corruption**, **Unlock Values** (up to PD2 `ItemStatCost.txt` save-bit caps), and **Allow Base Mismatch**.
+- **Corruption / Desecration**
+  - **Corruption**: Browse all Season 14 corruption pools and outcomes with accurate roll ranges.
+  - **Desecration**: Apply high-rarity Lucion amulet desecration mods (`kPropDesecrate = 425`, `kPropDesecrateNum = 426`) in a matching 2-column table with duplicate/base checks.
+  - Armed-cursor mode with a 4-line tooltip (`ARMED`, `CORRUPTION`/`DESECRATION`, pool, stats).
+  - **Vanilla / Cheat** mode toggle: Cheat mode reveals **Lock Corruption / Desecration**, **Unlock Values** (up to PD2 `ItemStatCost.txt` save-bit caps), and **Allow Base Mismatch**.
 - **Roll Item**
   - Pick Category → Base Item → Rarity (`Low`, `Normal`, `Superior`, `Magic`, `Rare`, `Crafted`) and Craft Type.
   - Live D2-style item preview with in-game `.dc6` sprites and durability.
@@ -24,9 +25,14 @@
   - Supports **Single (1)** or **Full Stack** drops for stackable items.
   - Cheat mode allows editing and unlocking rolls on uniques and sets.
 - **Character**
-  - **Stats/Skills**: Vanilla **Respec Character** button (same as Akara / Token of Absolution). Cheat mode unlocks live-synced editors for Strength, Dexterity, Energy, Vitality, Level, Experience (`current / level_max / lvl99_max`, overflow-clamped), unused stat/skill points, and a 3-tab mini skill tree in in-game order (adding missing skills automatically via `D2Common#10008`).
-  - **Quests** *(Cheat)*: Normal / Nightmare / Hell checklist in a compact 5-column layout, **Complete All (Diff)** / **Complete All (All Diffs)** buttons with difficulty progression unlock, and **Quest Rewards** buttons (`Den`, `Radament`, `Golden Bird`, `Lam Esen`, `Izual`, `Anya`, and `Grant All (1 Diff)`) capped at 3 uses (`N/NM/H` badges) with an **Unlock** toggle.
+  - **Stats/Skills**: Vanilla **Respec Character** button (exact level + quest + per-level point calculation). Cheat mode unlocks live-synced, auto-applying editors for attributes (`Click +/-: 1`, `Ctrl: 5`, `Shift: 20`, `Ctrl+Shift: 100`), Level, overflow-clamped Experience (`current / level_max / lvl99_max`), unused stat/skill points, a 3-tab mini skill tree in in-game order (auto-adding missing skills via `D2Common#10008`), **Per Level Settings** (75 numeric mods + `Stats`/`Skills`, persisted in `config/per_level_settings.json`, with a **Default** button), and a read-only **Per Level Bonuses Applied** panel (`Current` / `Next Lvl` / `Respec` vs vanilla + live whole-number totals).
+  - **Bonus Stats** *(Cheat)*: Flat stats independent of level-ups (all 75 numeric mods + **Cannot Be Frozen** & **Prevent Monster Heal** checkboxes) with `7+` digit input boxes, `+1` / `+5` / `+10` / `+100`, per-row **Clear**, and **Clear All**, persisted in `config/per_level_settings.json`.
+  - **Quests** *(Cheat)*: Normal / Nightmare / Hell checklist in a compact 5-column layout, **Complete All (Diff)** / **Complete All (All Diffs)** with difficulty progression unlock, **Quest Rewards** buttons (`N/NM/H` badges, 3-use cap with **Unlock** toggle, partial **Grant All (1 Diff)**), and a 23-item **Quest Item Spawner**.
   - **Waypoints** *(Cheat)*: 5-column selector for all 39 waypoints across Normal, Nightmare, and Hell with **Select All / Clear All** and per-Act **All** buttons.
+- **Portals**
+  - **Teleport Home**: Instant town teleports for **Act 1–5 Town** (`D2Game+0x09E170`).
+  - **Uber Bosses** *(Act 5)*: Opens native PD2 Uber portals directly at Harrogath's blood fountain via in-memory calls to `ProjectDiablo.dll` (`Uber Tristram`, `Uber Ancients`, and `T0–T2` **Diablo Clone**, **Rathma**, and **Lucion**), with automatic multi-tick positioning from anywhere in Act 5, plus a direct teleport to **Temple of the Triune (Vault)**.
+  - **Act Bosses**, **Areas**, and **Spawn Boss (Near Player)**: Quick teleports to act bosses and key areas (**Cow Level**, **Tristram**, **Abaddon**, **Pit of Acheron**, **Infernal Pit**), or spawn act bosses (`Andariel`, `Duriel`, `Mephisto`, `Diablo`, `Baal`) nearby without resetting the level.
 - **Title-Screen Safety**
   - Automatically disables the **PD2 ONLINE** button (`D2Win#10098`) and blocks its click handler (`D2Launch+0x19980`) while `Hellforge.dll` is loaded.
 
