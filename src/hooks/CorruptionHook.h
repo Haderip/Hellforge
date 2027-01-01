@@ -92,6 +92,7 @@ struct CharacterSnapshot {
     int classId = -1;
     int currentDifficulty = 0; // 0=Normal, 1=Nightmare, 2=Hell
     int currentAct = 0;        // 0=Act 1 .. 4=Act 5
+    bool inTown = false;
     int strength = 0;
     int dexterity = 0;
     int energy = 0;
@@ -164,7 +165,7 @@ bool IsLastCharacterError();
 bool IsPortalsSupported();
 bool IsUberPortalsSupported();
 bool IsSpawnBossSupported();
-bool QueueTeleportToTown(int townLevelId, const std::string& label);
+bool QueueTeleportToTown(int townLevelId, const std::string& label, int preTownLevelId = 0);
 bool QueueOpenUberPortal(int destLevelId, int tier, const std::string& label);
 bool QueueSpawnBoss(int monsterId, const std::string& label);
 std::string GetLastPortalResult();

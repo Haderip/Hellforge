@@ -717,27 +717,29 @@ void Overlay::RenderDevInspectorWindow() {
         Logger::Instance().Info("Overlay closed via window close button -> HIDDEN");
     }
 
-    ImGui::TextUnformatted("Mode:");
-    ImGui::SameLine();
-    if (ImGui::RadioButton("Vanilla", !m_cheatMode)) {
-        m_cheatMode = false;
-        m_lockCorruption = true;
-        m_unlockValues = false;
-        m_allowBaseMismatch = false;
-        m_rollEthereal = false;
-        m_selectSockets = false;
-        m_socketCount = 0;
-        m_selectAffixAmount = false;
-        m_unlockAffixCount = false;
-        m_selectAffixes = false;
-        m_selectRolls = false;
-        m_spawnerSelectRolls = false;
-        m_spawnerUnlockValues = false;
-        ClampRollValuesToActiveRange();
-    }
-    ImGui::SameLine();
-    if (ImGui::RadioButton("Cheat", m_cheatMode)) {
-        m_cheatMode = true;
+    // Window auto-size / snap bar (visible on all tabs)
+    {
+        const float W = (io.DisplaySize.x > 0.0f) ? io.DisplaySize.x : 1440.0f;
+        const float H = (io.DisplaySize.y > 0.0f) ? io.DisplaySize.y : 720.0f;
+        const float halfW = W * 0.5f;
+        const float halfH = H * 0.5f;
+        auto snapWin = [](ImVec2 pos, ImVec2 size) {
+            ImGui::SetWindowPos(pos, ImGuiCond_Always);
+            ImGui::SetWindowSize(size, ImGuiCond_Always);
+        };
+        ImGui::TextDisabled("Layout:");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Left"))         snapWin(ImVec2(0.0f, 0.0f),   ImVec2(halfW, H));
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Right"))        snapWin(ImVec2(halfW, 0.0f),  ImVec2(halfW, H));
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Top Left"))     snapWin(ImVec2(0.0f, 0.0f),   ImVec2(halfW, halfH));
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Bottom Left"))  snapWin(ImVec2(0.0f, halfH),  ImVec2(halfW, halfH));
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Top Right"))    snapWin(ImVec2(halfW, 0.0f),  ImVec2(halfW, halfH));
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Bottom Right")) snapWin(ImVec2(halfW, halfH), ImVec2(halfW, halfH));
     }
 
     // Custom gothic tab strip
@@ -2931,10 +2933,6 @@ void Overlay::RenderCharacterTab() {
             };
             auto& qbits = m_charQuests[static_cast<std::size_t>(m_charQuestDiff)];
             ImGui::SameLine(0.0f, 12.0f);
-            if (ImGui::SmallButton("Apply Quests")) {
-                CorruptionHook::QueueApplyQuests(m_charQuestDiff, qbits);
-            }
-            ImGui::SameLine();
             if (ImGui::SmallButton("Complete All (Diff)")) {
                 for (int qid : kAllQuestIds) {
                     qbits[qid] = true;
@@ -2991,13 +2989,17 @@ void Overlay::RenderCharacterTab() {
                 ImGui::SameLine();
                 if (ImGui::SmallButton("All")) {
                     for (int i = 0; i < kActs[a].count; ++i) qbits[kActs[a].items[i].id] = true;
+                    CorruptionHook::QueueApplyQuests(m_charQuestDiff, qbits);
                 }
                 ImGui::SameLine();
                 if (ImGui::SmallButton("None")) {
                     for (int i = 0; i < kActs[a].count; ++i) qbits[kActs[a].items[i].id] = false;
+                    CorruptionHook::QueueApplyQuests(m_charQuestDiff, qbits);
                 }
                 for (int i = 0; i < kActs[a].count; ++i) {
-                    ImGui::Checkbox(kActs[a].items[i].name, &qbits[kActs[a].items[i].id]);
+                    if (ImGui::Checkbox(kActs[a].items[i].name, &qbits[kActs[a].items[i].id])) {
+                        CorruptionHook::QueueApplyQuests(m_charQuestDiff, qbits);
+                    }
                 }
                 ImGui::Spacing();
                 ImGui::PopID();
@@ -3202,10 +3204,12 @@ void Overlay::RenderCharacterTab() {
             ImGui::SameLine(0.0f, 16.0f);
             if (ImGui::SmallButton("Select All")) {
                 wpMask = (1ULL << 39) - 1ULL;
+                CorruptionHook::QueueApplyWaypoints(m_charWpDiff, wpMask);
             }
             ImGui::SameLine();
             if (ImGui::SmallButton("Clear All")) {
                 wpMask = 0;
+                CorruptionHook::QueueApplyWaypoints(m_charWpDiff, wpMask);
             }
             if (!m_cheatMode) {
                 ImGui::SameLine();
@@ -3229,6 +3233,19 @@ void Overlay::RenderCharacterTab() {
                 "Harrogath", "Frigid Highl.", "Arreat Plateau", "Crystalline P.",
                 "Halls of Pain", "Glacial Trail", "Frozen Tundra", "Ancients' Way", "Worldstone 2",
             };
+            static constexpr int kWpLevels[39] = {
+                // Act 1 (0..8)
+                1, 3, 4, 5, 6, 27, 29, 32, 35,
+                // Act 2 (9..17)
+                40, 48, 42, 57, 43, 44, 52, 74, 46,
+                // Act 3 (18..26)
+                75, 76, 77, 78, 79, 80, 81, 83, 101,
+                // Act 4 (27..29)
+                103, 106, 107,
+                // Act 5 (30..38)
+                109, 111, 112, 113, 123, 115, 117, 118, 129,
+            };
+            const bool wpPortalsOk = CorruptionHook::IsPortalsSupported();
             struct ActWpRange { const char* title; int start; int count; };
             static const ActWpRange kWpActs[5] = {
                 {"Act 1", 0, 9}, {"Act 2", 9, 9}, {"Act 3", 18, 9},
@@ -3246,24 +3263,30 @@ void Overlay::RenderCharacterTab() {
                         for (int i = 0; i < kWpActs[a].count; ++i) {
                             wpMask |= (1ULL << (kWpActs[a].start + i));
                         }
+                        CorruptionHook::QueueApplyWaypoints(m_charWpDiff, wpMask);
                     }
                     for (int i = 0; i < kWpActs[a].count; ++i) {
                         const int bit = kWpActs[a].start + i;
+                        ImGui::PushID(bit);
+                        ImGui::BeginDisabled(!wpPortalsOk);
+                        if (ImGui::SmallButton("TP")) {
+                            CorruptionHook::QueueTeleportToTown(kWpLevels[bit], kWpNames[bit]);
+                        }
+                        ImGui::EndDisabled();
+                        ImGui::SameLine();
                         bool checked = ((wpMask >> bit) & 1ULL) != 0ULL;
                         if (ImGui::Checkbox(kWpNames[bit], &checked)) {
                             if (checked) wpMask |= (1ULL << bit);
                             else wpMask &= ~(1ULL << bit);
+                            CorruptionHook::QueueApplyWaypoints(m_charWpDiff, wpMask);
                         }
+                        ImGui::PopID();
                     }
                     ImGui::PopID();
                 }
                 ImGui::EndTable();
             }
 
-            ImGui::Spacing();
-            if (m_theme.DrawPrimaryButton("Apply Waypoints")) {
-                CorruptionHook::QueueApplyWaypoints(m_charWpDiff, wpMask);
-            }
             ImGui::EndDisabled();
         }
     }
@@ -3297,16 +3320,20 @@ void Overlay::RenderPortalsTab() {
 
     // Top bar: Teleport Home
     ImGui::BeginDisabled(!portalsOk);
-    ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Teleport Home:");
+    ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Teleport Home");
     struct TownDef { int levelId; const char* label; };
     static constexpr TownDef kTowns[5] = {
         {1, "Act 1 Town"}, {40, "Act 2 Town"}, {75, "Act 3 Town"}, {103, "Act 4 Town"}, {109, "Act 5 Town"},
     };
-    for (int i = 0; i < 5; ++i) {
-        ImGui::SameLine();
-        if (ImGui::SmallButton(kTowns[i].label)) {
-            CorruptionHook::QueueTeleportToTown(kTowns[i].levelId, kTowns[i].label);
+    if (ImGui::BeginTable("TeleportHomeGrid", 5, ImGuiTableFlags_SizingStretchSame)) {
+        ImGui::TableNextRow();
+        for (int i = 0; i < 5; ++i) {
+            ImGui::TableSetColumnIndex(i);
+            if (ImGui::Button(kTowns[i].label, ImVec2(-1.0f, 38.0f))) {
+                CorruptionHook::QueueTeleportToTown(kTowns[i].levelId, kTowns[i].label);
+            }
         }
+        ImGui::EndTable();
     }
     ImGui::EndDisabled();
 
@@ -3329,27 +3356,26 @@ void Overlay::RenderPortalsTab() {
         {188, "Lucion", true},
     };
     static constexpr PortalDef kUberDirectTeleports[] = {
-        {189, "Temple of the Triune (Vault)"},
+        {189, "Lucion Desecration Altar (skip boss)"},
     };
     static constexpr PortalDef kActBossPortals[] = {
-        {37, "Andariel (Catacombs 4)"},
-        {73, "Duriel (Tal Rasha's Chamber)"},
-        {102, "Mephisto (Durance 3)"},
-        {108, "Diablo (Chaos Sanctuary)"},
-        {132, "Baal (Worldstone Chamber)"},
+        {37, "Andariel"},
+        {73, "Duriel"},
+        {102, "Mephisto"},
+        {108, "Diablo"},
+        {132, "Baal"},
     };
     static constexpr BossDef kBossSpawns[] = {
         {156, "Andariel"}, {211, "Duriel"}, {242, "Mephisto"}, {243, "Diablo"}, {545, "Baal"},
     };
-    static constexpr PortalDef kSubAreaPortals[] = {
-        {39, "Cow Level (Moo Moo Farm)"},
-        {38, "Tristram"},
-        {125, "Abaddon (Act 5 Red Portal)"},
-        {126, "Pit of Acheron (Act 5)"},
-        {127, "Infernal Pit (Act 5)"},
+    struct AreaPortalDef { int levelId; const char* label; int preTownLevelId; };
+    static constexpr AreaPortalDef kSubAreaPortals[] = {
+        {39, "Cow Level", 1},
+        {38, "Tristram", 1},
+        {125, "Abaddon", 109},
+        {126, "Pit of Acheron", 109},
+        {127, "Infernal Pit", 109},
     };
-
-    const bool inAct5 = (snap.currentAct == 4);
 
     if (ImGui::BeginChild("PortalsTabBody", ImVec2(0.0f, bodyHeight > 120.0f ? bodyHeight : 120.0f), false)) {
         if (ImGui::BeginTable("PortalsMainGrid", 3, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchSame)) {
@@ -3358,14 +3384,11 @@ void Overlay::RenderPortalsTab() {
             // Column 0: Uber Bosses
             ImGui::TableSetColumnIndex(0);
             ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Uber Bosses");
-            if (!inAct5) {
-                ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.35f, 1.0f), "Must be in Act 5");
-            }
             if (!uberOk) {
                 ImGui::TextColored(ImVec4(1.0f, 0.35f, 0.35f, 1.0f),
                     "PD2 Uber portal functions unavailable.");
             }
-            ImGui::BeginDisabled(!uberOk || !inAct5);
+            ImGui::BeginDisabled(!uberOk);
             for (const auto& p : kUberPortals) {
                 if (!p.tiered) {
                     if (ImGui::Button(p.label, ImVec2(-1.0f, 0.0f))) {
@@ -3391,20 +3414,13 @@ void Overlay::RenderPortalsTab() {
             }
             ImGui::EndDisabled();
             ImGui::Spacing();
-            ImGui::Separator();
-            ImGui::Spacing();
-            ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Direct Teleport");
-            ImGui::BeginDisabled(!portalsOk || !inAct5);
+            ImGui::BeginDisabled(!portalsOk);
             for (const auto& p : kUberDirectTeleports) {
                 if (ImGui::Button(p.label, ImVec2(-1.0f, 0.0f))) {
-                    CorruptionHook::QueueTeleportToTown(p.levelId, p.label);
+                    CorruptionHook::QueueTeleportToTown(p.levelId, p.label, 109);
                 }
             }
             ImGui::EndDisabled();
-            ImGui::Spacing();
-            ImGui::TextWrapped(
-                "Note: Uber portals open in Harrogath using ProjectDiablo.dll's native portal "
-                "handler with the selected tier (T0-T2 for Diablo Clone, Rathma, and Lucion).");
 
             // Column 1: Act Bosses + Spawn Boss
             ImGui::TableSetColumnIndex(1);
@@ -3420,7 +3436,10 @@ void Overlay::RenderPortalsTab() {
             ImGui::Separator();
             ImGui::Spacing();
             ImGui::TextColored(ImVec4(0.88f, 0.76f, 0.48f, 1.0f), "Spawn Boss (Near Player)");
-            ImGui::BeginDisabled(!spawnOk);
+            if (snap.inTown) {
+                ImGui::TextDisabled("Leave town to spawn bosses");
+            }
+            ImGui::BeginDisabled(!spawnOk || snap.inTown);
             if (ImGui::BeginTable("SpawnBossGrid", 2, ImGuiTableFlags_SizingStretchSame)) {
                 for (std::size_t i = 0; i < sizeof(kBossSpawns) / sizeof(kBossSpawns[0]); ++i) {
                     if (i % 2 == 0) ImGui::TableNextRow();
@@ -3432,7 +3451,6 @@ void Overlay::RenderPortalsTab() {
                 ImGui::EndTable();
             }
             ImGui::EndDisabled();
-            ImGui::TextWrapped("Spawns the boss nearby without needing to reset the level.");
 
             // Column 2: Areas
             ImGui::TableSetColumnIndex(2);
@@ -3440,7 +3458,7 @@ void Overlay::RenderPortalsTab() {
             ImGui::BeginDisabled(!portalsOk);
             for (const auto& p : kSubAreaPortals) {
                 if (ImGui::Button(p.label, ImVec2(-1.0f, 0.0f))) {
-                    CorruptionHook::QueueTeleportToTown(p.levelId, p.label);
+                    CorruptionHook::QueueTeleportToTown(p.levelId, p.label, p.preTownLevelId);
                 }
             }
             ImGui::EndDisabled();
