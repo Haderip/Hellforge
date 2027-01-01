@@ -1,0 +1,1724 @@
+{
+  "schema_version": 1,
+  "pd2_season": "Season 14",
+  "classes": [
+    {
+      "id": 0,
+      "code": "ama",
+      "name": "Amazon",
+      "tab_names": [
+        "Bow & Crossbow",
+        "Passive & Magic",
+        "Javelin & Spear"
+      ],
+      "skills": [
+        {
+          "id": 6,
+          "name": "Magic Arrow",
+          "page": 1,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 11,
+          "name": "Cold Arrow",
+          "page": 1,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 12,
+          "name": "Multiple Shot",
+          "page": 1,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 7,
+          "name": "Fire Arrow",
+          "page": 1,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 21,
+          "name": "Ice Arrow",
+          "page": 1,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 22,
+          "name": "Guided Arrow",
+          "page": 1,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 16,
+          "name": "Exploding Arrow",
+          "page": 1,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 26,
+          "name": "Strafe",
+          "page": 1,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 31,
+          "name": "Freezing Arrow",
+          "page": 1,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 27,
+          "name": "Immolation Arrow",
+          "page": 1,
+          "row": 6,
+          "col": 3
+        },
+        {
+          "id": 8,
+          "name": "Inner Sight",
+          "page": 2,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 9,
+          "name": "Critical Strike",
+          "page": 2,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 29,
+          "name": "Evade",
+          "page": 2,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 17,
+          "name": "Slow Movement",
+          "page": 2,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 33,
+          "name": "Pierce",
+          "page": 2,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 28,
+          "name": "Decoy",
+          "page": 2,
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": 13,
+          "name": "Dodge",
+          "page": 2,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 23,
+          "name": "Penetrate",
+          "page": 2,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 32,
+          "name": "Valkyrie",
+          "page": 2,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 10,
+          "name": "Jab",
+          "page": 3,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 15,
+          "name": "Poison Javelin",
+          "page": 3,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 19,
+          "name": "Javelin and Spear Mastery",
+          "page": 3,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 14,
+          "name": "Power Strike",
+          "page": 3,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 20,
+          "name": "Lightning Bolt",
+          "page": 3,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 30,
+          "name": "Fend",
+          "page": 3,
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": 24,
+          "name": "Charged Strike",
+          "page": 3,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 25,
+          "name": "Plague Javelin",
+          "page": 3,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 34,
+          "name": "Lightning Strike",
+          "page": 3,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 35,
+          "name": "Lightning Fury",
+          "page": 3,
+          "row": 6,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "code": "sor",
+      "name": "Sorceress",
+      "tab_names": [
+        "Fire Spells",
+        "Lightning Spells",
+        "Cold Spells"
+      ],
+      "skills": [
+        {
+          "id": 41,
+          "name": "Inferno",
+          "page": 1,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 36,
+          "name": "Fire Bolt",
+          "page": 1,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 37,
+          "name": "Warmth",
+          "page": 1,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 46,
+          "name": "Blaze",
+          "page": 1,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 51,
+          "name": "Fire Wall",
+          "page": 1,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 47,
+          "name": "Fire Ball",
+          "page": 1,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 383,
+          "name": "Lesser Hydra",
+          "page": 1,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 52,
+          "name": "Enchant Fire",
+          "page": 1,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 56,
+          "name": "Meteor",
+          "page": 1,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 376,
+          "name": "Combustion",
+          "page": 1,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 61,
+          "name": "Fire Mastery",
+          "page": 1,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 62,
+          "name": "Hydra",
+          "page": 1,
+          "row": 6,
+          "col": 3
+        },
+        {
+          "id": 42,
+          "name": "Static Field",
+          "page": 2,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 38,
+          "name": "Charged Bolt",
+          "page": 2,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 43,
+          "name": "Telekinesis",
+          "page": 2,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 48,
+          "name": "Nova",
+          "page": 2,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 49,
+          "name": "Lightning",
+          "page": 2,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 54,
+          "name": "Teleport",
+          "page": 2,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 57,
+          "name": "Thunder Storm",
+          "page": 2,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 53,
+          "name": "Chain Lightning",
+          "page": 2,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 63,
+          "name": "Lightning Mastery",
+          "page": 2,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 58,
+          "name": "Energy Shield",
+          "page": 2,
+          "row": 6,
+          "col": 3
+        },
+        {
+          "id": 39,
+          "name": "Ice Bolt",
+          "page": 3,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 40,
+          "name": "Cold Enchant",
+          "page": 3,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 44,
+          "name": "Frost Nova",
+          "page": 3,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 45,
+          "name": "Ice Blast",
+          "page": 3,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 50,
+          "name": "Shiver Armor",
+          "page": 3,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 55,
+          "name": "Glacial Spike",
+          "page": 3,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 59,
+          "name": "Blizzard",
+          "page": 3,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 369,
+          "name": "Ice Barrage",
+          "page": 3,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 60,
+          "name": "Chilling Armor",
+          "page": 3,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 64,
+          "name": "Frozen Orb",
+          "page": 3,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 65,
+          "name": "Cold Mastery",
+          "page": 3,
+          "row": 6,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "code": "nec",
+      "name": "Necromancer",
+      "tab_names": [
+        "Curses",
+        "Poison & Bone",
+        "Summoning"
+      ],
+      "skills": [
+        {
+          "id": 66,
+          "name": "AmpDmg",
+          "page": 1,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 374,
+          "name": "Curse Mastery",
+          "page": 1,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 381,
+          "name": "Dark Pact",
+          "page": 1,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 71,
+          "name": "Dim Vision",
+          "page": 1,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 76,
+          "name": "Iron Maiden",
+          "page": 1,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 82,
+          "name": "Life Tap",
+          "page": 1,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 77,
+          "name": "Terror",
+          "page": 1,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 72,
+          "name": "Weaken",
+          "page": 1,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 81,
+          "name": "Confuse",
+          "page": 1,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 87,
+          "name": "Decrepify",
+          "page": 1,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 86,
+          "name": "Attract",
+          "page": 1,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 91,
+          "name": "LowRes",
+          "page": 1,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 73,
+          "name": "Poison Strike",
+          "page": 2,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 67,
+          "name": "Teeth",
+          "page": 2,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 74,
+          "name": "Corpse Explosion",
+          "page": 2,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 68,
+          "name": "Bone Armor",
+          "page": 2,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 83,
+          "name": "Desecrate",
+          "page": 2,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 78,
+          "name": "Bone Wall",
+          "page": 2,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 84,
+          "name": "Bone Spear",
+          "page": 2,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 88,
+          "name": "Bone Prison",
+          "page": 2,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 92,
+          "name": "Poison Nova",
+          "page": 2,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 93,
+          "name": "Bone Spirit",
+          "page": 2,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 69,
+          "name": "Skeleton Mastery",
+          "page": 3,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 70,
+          "name": "Raise Skeleton Warrior",
+          "page": 3,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 75,
+          "name": "Clay Golem",
+          "page": 3,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 79,
+          "name": "Golem Mastery",
+          "page": 3,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 80,
+          "name": "Raise Skeletal Mage",
+          "page": 3,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 85,
+          "name": "BloodGolem",
+          "page": 3,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 367,
+          "name": "Blood Warp",
+          "page": 3,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 90,
+          "name": "IronGolem",
+          "page": 3,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 89,
+          "name": "Raise Skeleton Archer",
+          "page": 3,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 94,
+          "name": "FireGolem",
+          "page": 3,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 95,
+          "name": "Revive",
+          "page": 3,
+          "row": 6,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "code": "pal",
+      "name": "Paladin",
+      "tab_names": [
+        "Combat Skills",
+        "Offensive Auras",
+        "Defensive Auras"
+      ],
+      "skills": [
+        {
+          "id": 106,
+          "name": "Zeal",
+          "page": 1,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 101,
+          "name": "Holy Bolt",
+          "page": 1,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 97,
+          "name": "Smite",
+          "page": 1,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 96,
+          "name": "Sacrifice",
+          "page": 1,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 371,
+          "name": "Holy Light",
+          "page": 1,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 107,
+          "name": "Charge",
+          "page": 1,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 111,
+          "name": "Vengeance",
+          "page": 1,
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": 112,
+          "name": "Blessed Hammer",
+          "page": 1,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 117,
+          "name": "Holy Shield",
+          "page": 1,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 378,
+          "name": "Joust",
+          "page": 1,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 121,
+          "name": "Fist of the Heavens",
+          "page": 1,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 116,
+          "name": "Holy Sword",
+          "page": 1,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 364,
+          "name": "Holy Nova",
+          "page": 1,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 98,
+          "name": "Might",
+          "page": 2,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 102,
+          "name": "Holy Fire",
+          "page": 2,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 103,
+          "name": "Thorns",
+          "page": 2,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 108,
+          "name": "Blessed Aim",
+          "page": 2,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 113,
+          "name": "Concentration",
+          "page": 2,
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": 114,
+          "name": "Holy Freeze",
+          "page": 2,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 118,
+          "name": "Holy Shock",
+          "page": 2,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 119,
+          "name": "Sanctuary",
+          "page": 2,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 122,
+          "name": "Fanaticism",
+          "page": 2,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 123,
+          "name": "Conviction",
+          "page": 2,
+          "row": 6,
+          "col": 3
+        },
+        {
+          "id": 99,
+          "name": "Prayer",
+          "page": 3,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 100,
+          "name": "Resist Fire",
+          "page": 3,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 104,
+          "name": "Defiance",
+          "page": 3,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 105,
+          "name": "Resist Cold",
+          "page": 3,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 109,
+          "name": "Cleansing",
+          "page": 3,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 110,
+          "name": "Resist Lightning",
+          "page": 3,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 115,
+          "name": "Vigor",
+          "page": 3,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 120,
+          "name": "Meditation",
+          "page": 3,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 124,
+          "name": "Redemption",
+          "page": 3,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 125,
+          "name": "Salvation",
+          "page": 3,
+          "row": 6,
+          "col": 3
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "code": "bar",
+      "name": "Barbarian",
+      "tab_names": [
+        "Combat Skills",
+        "Combat Masteries",
+        "Warcries"
+      ],
+      "skills": [
+        {
+          "id": 126,
+          "name": "Bash",
+          "page": 1,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 133,
+          "name": "Double Swing",
+          "page": 1,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 139,
+          "name": "Stun",
+          "page": 1,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 147,
+          "name": "Frenzy",
+          "page": 1,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 132,
+          "name": "Leap",
+          "page": 1,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 144,
+          "name": "Concentrate",
+          "page": 1,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 140,
+          "name": "Double Throw",
+          "page": 1,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 375,
+          "name": "Split Throw",
+          "page": 1,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 143,
+          "name": "Leap Attack",
+          "page": 1,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 152,
+          "name": "Berserk",
+          "page": 1,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 151,
+          "name": "Whirlwind",
+          "page": 1,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 128,
+          "name": "One Handed Weapon Mastery",
+          "page": 2,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 135,
+          "name": "Throwing Mastery",
+          "page": 2,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 134,
+          "name": "Two Handed Weapon Mastery",
+          "page": 2,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 141,
+          "name": "Combat Reflexes",
+          "page": 2,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 145,
+          "name": "Iron Skin",
+          "page": 2,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 148,
+          "name": "Increased Speed",
+          "page": 2,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 368,
+          "name": "Deep Wounds",
+          "page": 2,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 153,
+          "name": "Natural Resistance",
+          "page": 2,
+          "row": 6,
+          "col": 3
+        },
+        {
+          "id": 130,
+          "name": "Howl",
+          "page": 3,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 131,
+          "name": "Find Potion",
+          "page": 3,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 138,
+          "name": "Shout",
+          "page": 3,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 154,
+          "name": "War Cry",
+          "page": 3,
+          "row": 2,
+          "col": 2
+        },
+        {
+          "id": 142,
+          "name": "Find Item",
+          "page": 3,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 137,
+          "name": "Taunt",
+          "page": 3,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 149,
+          "name": "Battle Orders",
+          "page": 3,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 150,
+          "name": "Grim Ward",
+          "page": 3,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 155,
+          "name": "Battle Command",
+          "page": 3,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 146,
+          "name": "Battle Cry",
+          "page": 3,
+          "row": 6,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "code": "dru",
+      "name": "Druid",
+      "tab_names": [
+        "Summoning",
+        "Shape Shifting",
+        "Elemental"
+      ],
+      "skills": [
+        {
+          "id": 221,
+          "name": "Summon Ravens",
+          "page": 1,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 222,
+          "name": "Plague Poppy",
+          "page": 1,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 236,
+          "name": "Heart of Wolverine",
+          "page": 1,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 227,
+          "name": "Summon Spirit Wolf",
+          "page": 1,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 231,
+          "name": "Cycle of Life",
+          "page": 1,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 246,
+          "name": "Spirit of Barbs",
+          "page": 1,
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": 237,
+          "name": "Summon Fenris",
+          "page": 1,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 241,
+          "name": "Vines",
+          "page": 1,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 226,
+          "name": "Oak Sage",
+          "page": 1,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 247,
+          "name": "Summon Grizzly",
+          "page": 1,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 223,
+          "name": "Werewolf",
+          "page": 2,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 224,
+          "name": "Shape Shifting",
+          "page": 2,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 228,
+          "name": "Wearbear",
+          "page": 2,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 232,
+          "name": "Feral Rage",
+          "page": 2,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 233,
+          "name": "Maul",
+          "page": 2,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 242,
+          "name": "Hunger",
+          "page": 2,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 238,
+          "name": "Rabies",
+          "page": 2,
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": 243,
+          "name": "Shock Wave",
+          "page": 2,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 239,
+          "name": "Fire Claws",
+          "page": 2,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 248,
+          "name": "Fury",
+          "page": 2,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 225,
+          "name": "Firestorm",
+          "page": 3,
+          "row": 1,
+          "col": 1
+        },
+        {
+          "id": 230,
+          "name": "Arctic Blast",
+          "page": 3,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 229,
+          "name": "Molten Boulder",
+          "page": 3,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 235,
+          "name": "Cyclone Armor",
+          "page": 3,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 234,
+          "name": "Eruption",
+          "page": 3,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 240,
+          "name": "Twister",
+          "page": 3,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 370,
+          "name": "Gust",
+          "page": 3,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 244,
+          "name": "Volcano",
+          "page": 3,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 245,
+          "name": "Tornado",
+          "page": 3,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 249,
+          "name": "Armageddon",
+          "page": 3,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 250,
+          "name": "Hurricane",
+          "page": 3,
+          "row": 6,
+          "col": 2
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "code": "ass",
+      "name": "Assassin",
+      "tab_names": [
+        "Traps",
+        "Shadow Disciplines",
+        "Martial Arts"
+      ],
+      "skills": [
+        {
+          "id": 251,
+          "name": "Fire Trauma",
+          "page": 1,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 256,
+          "name": "Shock Field",
+          "page": 1,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 257,
+          "name": "Blade Sentinel",
+          "page": 1,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 261,
+          "name": "Charged Bolt Sentry",
+          "page": 1,
+          "row": 3,
+          "col": 1
+        },
+        {
+          "id": 262,
+          "name": "Wake of Fire Sentry",
+          "page": 1,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 266,
+          "name": "Blade Fury",
+          "page": 1,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 366,
+          "name": "Lightning Sentry",
+          "page": 1,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 272,
+          "name": "Inferno Sentry",
+          "page": 1,
+          "row": 5,
+          "col": 2
+        },
+        {
+          "id": 277,
+          "name": "Blade Shield",
+          "page": 1,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 271,
+          "name": "Chain Lightning Sentry",
+          "page": 1,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 276,
+          "name": "Death Sentry",
+          "page": 1,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 252,
+          "name": "Claw and Dagger Mastery",
+          "page": 2,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 253,
+          "name": "Psychic Hammer",
+          "page": 2,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 258,
+          "name": "Quickness",
+          "page": 2,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 263,
+          "name": "Weapon Block",
+          "page": 2,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 264,
+          "name": "Cloak of Shadows",
+          "page": 2,
+          "row": 3,
+          "col": 3
+        },
+        {
+          "id": 267,
+          "name": "Fade",
+          "page": 2,
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": 268,
+          "name": "Shadow Warrior",
+          "page": 2,
+          "row": 4,
+          "col": 2
+        },
+        {
+          "id": 273,
+          "name": "Mind Blast",
+          "page": 2,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 278,
+          "name": "Venom",
+          "page": 2,
+          "row": 6,
+          "col": 1
+        },
+        {
+          "id": 279,
+          "name": "Shadow Master",
+          "page": 2,
+          "row": 6,
+          "col": 2
+        },
+        {
+          "id": 254,
+          "name": "Tiger Strike",
+          "page": 3,
+          "row": 1,
+          "col": 2
+        },
+        {
+          "id": 255,
+          "name": "Dragon Talon",
+          "page": 3,
+          "row": 1,
+          "col": 3
+        },
+        {
+          "id": 259,
+          "name": "Fists of Fire",
+          "page": 3,
+          "row": 2,
+          "col": 1
+        },
+        {
+          "id": 260,
+          "name": "Dragon Claw",
+          "page": 3,
+          "row": 2,
+          "col": 3
+        },
+        {
+          "id": 265,
+          "name": "Cobra Strike",
+          "page": 3,
+          "row": 3,
+          "col": 2
+        },
+        {
+          "id": 269,
+          "name": "Claws of Thunder",
+          "page": 3,
+          "row": 4,
+          "col": 1
+        },
+        {
+          "id": 270,
+          "name": "Dragon Tail",
+          "page": 3,
+          "row": 4,
+          "col": 3
+        },
+        {
+          "id": 274,
+          "name": "Blades of Ice",
+          "page": 3,
+          "row": 5,
+          "col": 1
+        },
+        {
+          "id": 275,
+          "name": "Dragon Flight",
+          "page": 3,
+          "row": 5,
+          "col": 3
+        },
+        {
+          "id": 280,
+          "name": "Royal Strike",
+          "page": 3,
+          "row": 6,
+          "col": 2
+        }
+      ]
+    }
+  ],
+  "experience_table": [
+    0,
+    500,
+    1500,
+    3750,
+    7875,
+    14175,
+    22680,
+    32886,
+    44396,
+    57715,
+    72144,
+    90180,
+    112725,
+    140906,
+    176132,
+    220165,
+    275207,
+    344008,
+    430010,
+    537513,
+    671891,
+    839864,
+    1049830,
+    1312287,
+    1640359,
+    2050449,
+    2563061,
+    3203826,
+    3902260,
+    4663553,
+    5493363,
+    6397855,
+    7383752,
+    8458379,
+    9629723,
+    10906488,
+    12298162,
+    13815086,
+    15468534,
+    17270791,
+    19235252,
+    21376515,
+    23710491,
+    26254525,
+    29027522,
+    32050088,
+    35344686,
+    38935798,
+    42850109,
+    47116709,
+    51767302,
+    56836449,
+    62361819,
+    68384473,
+    74949165,
+    82104680,
+    89904191,
+    98405658,
+    107672256,
+    117772849,
+    128782495,
+    140783010,
+    153863570,
+    168121381,
+    183662396,
+    200602101,
+    219066380,
+    239192444,
+    261129853,
+    285041630,
+    311105466,
+    339515048,
+    370481492,
+    404234916,
+    441026148,
+    481128591,
+    524840254,
+    572485967,
+    624419793,
+    681027665,
+    742730244,
+    809986056,
+    883294891,
+    963201521,
+    1050299747,
+    1145236814,
+    1248718217,
+    1361512946,
+    1484459201,
+    1618470619,
+    1764543065,
+    1923762030,
+    2097310703,
+    2286478756,
+    2492671933,
+    2717422497,
+    2962400612,
+    3229426756,
+    3520485254
+  ]
+}

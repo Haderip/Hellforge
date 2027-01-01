@@ -19,10 +19,14 @@ namespace pd2dev::CorruptionHook {
 namespace {
 
 // Verified D2Common.dll ordinals (1.13c / PD2 Season 14)
+constexpr int32_t kOrdAssignSkill = 10008;
 constexpr int32_t kOrdInventoryUpdateItem = 10050;
 constexpr int32_t kOrdUnitsSetUpdateFlag = 10201;
+constexpr int32_t kOrdAddUnitStat = 10551;
+constexpr int32_t kOrdGetUnitBaseStat = 10587;
 constexpr int32_t kOrdSetUnitStat = 10887;
 constexpr int32_t kOrdItemsAssignProperty = 10914;
+constexpr int32_t kOrdGetPlayerData = 10920;
 constexpr int32_t kOrdGetUnitStatSigned = 10973;
 constexpr int32_t kOrdInventoryGetCursorItem = 11017;
 constexpr int32_t kOrdItemsGetItemType = 11088;
@@ -30,8 +34,14 @@ constexpr int32_t kOrdItemsGetItemType = 11088;
 // Verified D2Game.dll RVAs and prologues (timestamp 0x4B95C6B2)
 constexpr std::uintptr_t kRvaCreateItem = 0x011490;
 constexpr std::uintptr_t kRvaGameTick = 0x02CA20;
-constexpr std::uintptr_t kRvaSyncInventory = 0x0D51A0;
+constexpr std::uintptr_t kRvaSendQuestLog = 0x035640;
+constexpr std::uintptr_t kRvaSendStatPacket = 0x08BD00;
 constexpr std::uintptr_t kRvaSendItemPacket = 0x08D3D0;
+constexpr std::uintptr_t kRvaSendSkillPacket = 0x08D5F0;
+constexpr std::uintptr_t kRvaResetSkills = 0x0A1280;
+constexpr std::uintptr_t kRvaResetStats = 0x0D29F0;
+constexpr std::uintptr_t kRvaSyncInventory = 0x0D51A0;
+constexpr std::uintptr_t kRvaRespecFinish = 0x0EAF80;
 constexpr std::array<uint8_t, 15> kCreateItemPrologue = {
     0x55, 0x8B, 0x6C, 0x24, 0x0C, 0x57, 0x8B, 0x7C, 0x24, 0x0C, 0x8B, 0x47, 0x70, 0x85, 0xC0
 };
@@ -44,12 +54,46 @@ constexpr std::array<uint8_t, 10> kSyncInventoryPrologue = {
 constexpr std::array<uint8_t, 12> kSendItemPacketPrologue = {
     0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF8, 0x81, 0xEC, 0x04, 0x01, 0x00, 0x00
 };
+constexpr std::array<uint8_t, 10> kResetStatsPrologue = {
+    0x83, 0xEC, 0x08, 0x55, 0x8B, 0x6C, 0x24, 0x10, 0x85, 0xED
+};
+constexpr std::array<uint8_t, 10> kResetSkillsPrologue = {
+    0x83, 0xEC, 0x08, 0x56, 0x57, 0x8B, 0xF0, 0x33, 0xFF, 0x3B
+};
+constexpr std::array<uint8_t, 10> kRespecFinishPrologue = {
+    0x56, 0x8B, 0xF0, 0x85, 0xF6, 0x0F, 0x84, 0xD4, 0x00, 0x00
+};
+constexpr std::array<uint8_t, 10> kSendStatPacketPrologue = {
+    0x83, 0xEC, 0x08, 0x66, 0x81, 0xFA, 0xFF, 0x00, 0x72, 0x1F
+};
+constexpr std::array<uint8_t, 10> kSendSkillPacketPrologue = {
+    0x83, 0xEC, 0x0C, 0x85, 0xF6, 0x57, 0x8B, 0xF8, 0x74, 0x6C
+};
+constexpr std::array<uint8_t, 10> kSendQuestLogPrologue = {
+    0x83, 0xEC, 0x58, 0x53, 0x8B, 0x5C, 0x24, 0x60, 0x55, 0x8B
+};
 constexpr uint32_t kItemActionCursorUpdate = 0x12;
 
 // Verified property & stat IDs
 constexpr int32_t kPropSock = 133;
 constexpr int32_t kPropCorrupt = 270;
 constexpr int32_t kPropCorruptNum = 271;
+constexpr int32_t kStatStrength = 0;
+constexpr int32_t kStatEnergy = 1;
+constexpr int32_t kStatDexterity = 2;
+constexpr int32_t kStatVitality = 3;
+constexpr int32_t kStatStatPts = 4;
+constexpr int32_t kStatNewSkills = 5;
+constexpr int32_t kStatHitPoints = 6;
+constexpr int32_t kStatMaxHp = 7;
+constexpr int32_t kStatLevel = 12;
+constexpr int32_t kStatExperience = 13;
+constexpr int32_t kStatLastExp = 29;
+constexpr int32_t kStatNextExp = 30;
+constexpr int32_t kStatFireResist = 39;
+constexpr int32_t kStatLightResist = 41;
+constexpr int32_t kStatColdResist = 43;
+constexpr int32_t kStatPoisonResist = 45;
 constexpr int32_t kStatQuantity = 70;
 constexpr int32_t kStatCorrupted = 360;
 constexpr int32_t kStatCorruptor = 361;
@@ -100,18 +144,28 @@ static_assert(sizeof(D2ItemDropStrc) == 0x84, "D2ItemDropStrc must be 0x84 bytes
 using ItemsAssignPropertyFn = void(__stdcall*)(void* pItem, D2PropertyStrc* pProperty, int bExpansion);
 using InventoryGetCursorItemFn = void*(__stdcall*)(void* pInventory);
 using GetUnitStatSignedFn = int(__stdcall*)(void* pUnit, int nStat, int nLayer);
+using GetUnitBaseStatFn = int(__stdcall*)(void* pUnit, int nStat, int nLayer);
 using SetUnitStatFn = void(__stdcall*)(void* pUnit, int nStat, int nValue, int nLayer);
+using AddUnitStatFn = void(__stdcall*)(void* pUnit, int nStat, int nValue, int nLayer);
+using GetPlayerDataFn = void*(__stdcall*)(void* pPlayer);
+using AssignSkillFn = void*(__stdcall*)(void* pPlayer, int nSkillId);
 using UnitsSetUpdateFlagFn = void(__stdcall*)(void* pPlayer, int flag);
 using ItemsGetItemTypeFn = int(__stdcall*)(void* pItem);
 using InventoryUpdateItemFn = void(__stdcall*)(void* pInventory, void* pItem);
 using GameTickFn = void(__stdcall*)(void* pGame);
 using CreateItemFn = void*(__stdcall*)(void* pGame, D2ItemDropStrc* pDrop, int nUnused);
 using SyncInventoryFn = void(__stdcall*)(void* pGame, void* pPlayer, int flag);
+using ResetStatsFn = void(__stdcall*)(void* pPlayer);
+using SendQuestLogFn = void(__stdcall*)(void* pGame, void* pPlayer);
 
 ItemsAssignPropertyFn g_fnAssignProperty = nullptr;
 InventoryGetCursorItemFn g_fnGetCursorItem = nullptr;
 GetUnitStatSignedFn g_fnGetUnitStat = nullptr;
+GetUnitBaseStatFn g_fnGetUnitBaseStat = nullptr;
 SetUnitStatFn g_fnSetUnitStat = nullptr;
+AddUnitStatFn g_fnAddUnitStat = nullptr;
+GetPlayerDataFn g_fnGetPlayerData = nullptr;
+AssignSkillFn g_fnAssignSkill = nullptr;
 UnitsSetUpdateFlagFn g_fnSetUpdateFlag = nullptr;
 ItemsGetItemTypeFn g_fnGetItemType = nullptr;
 InventoryUpdateItemFn g_fnInventoryUpdateItem = nullptr;
@@ -119,6 +173,51 @@ GameTickFn g_origGameTick = nullptr;
 CreateItemFn g_fnCreateItem = nullptr;
 SyncInventoryFn g_fnSyncInventory = nullptr;
 void* g_fnSendItemPacket = nullptr;
+ResetStatsFn g_fnResetStats = nullptr;
+void* g_fnResetSkills = nullptr;
+void* g_fnRespecFinish = nullptr;
+void* g_fnSendStatPacket = nullptr;
+void* g_fnSendSkillPacket = nullptr;
+SendQuestLogFn g_fnSendQuestLog = nullptr;
+
+void CallResetSkills(void* fnAddr, void* pPlayer, void* pGame) {
+    __asm {
+        push pGame
+        mov eax, pPlayer
+        call fnAddr
+    }
+}
+
+void CallRespecFinish(void* fnAddr, void* pPlayer) {
+    __asm {
+        mov eax, pPlayer
+        call fnAddr
+    }
+}
+
+void CallSendStatPacket(void* fnAddr, void* pClient, uint16_t statId, uint32_t value) {
+    __asm {
+        mov eax, pClient
+        movzx edx, statId
+        mov ecx, value
+        call fnAddr
+    }
+}
+
+void CallSendSkillPacket(void* fnAddr, void* pClient, void* pPlayer, uint32_t skillId, uint32_t level, uint32_t clearFlag) {
+    __asm {
+        push ebx
+        push esi
+        push clearFlag
+        push level
+        mov eax, pClient
+        mov esi, pPlayer
+        mov ebx, skillId
+        call fnAddr
+        pop esi
+        pop ebx
+    }
+}
 
 void SendItemUpdatePacket(void* fnAddr, void* pClient, void* pItem, uint32_t action) {
     __asm {
@@ -139,6 +238,7 @@ void* g_gameTickTarget = nullptr;
 std::atomic<bool> g_installed{false};
 std::atomic<bool> g_directSupported{false};
 std::atomic<bool> g_itemRollSupported{false};
+std::atomic<bool> g_respecSupported{false};
 
 std::mutex g_mutex;
 
@@ -156,6 +256,26 @@ bool g_hasPendingItemRoll = false;
 ItemRollRequest g_pendingItemRoll;
 std::string g_lastItemRollResult;
 bool g_lastItemRollIsError = false;
+
+// Character editor state
+CharacterSnapshot g_charSnapshot;
+bool g_pendingRespec = false;
+bool g_hasPendingStats = false;
+CharacterStatsRequest g_pendingStats;
+bool g_hasPendingSkills = false;
+std::vector<std::pair<int, int>> g_pendingSkills;
+bool g_hasPendingQuests = false;
+int g_pendingQuestDiff = 0;
+std::array<bool, 42> g_pendingQuestBits{};
+bool g_hasPendingCompleteAll = false;
+int g_pendingCompleteAllDiff = -1; // -1 = all 3 difficulties
+bool g_hasPendingReward = false;
+QuestRewardType g_pendingReward = QuestRewardType::DenSkill;
+bool g_hasPendingWaypoints = false;
+int g_pendingWpDiff = 0;
+uint64_t g_pendingWpMask = 0;
+std::string g_lastCharResult;
+bool g_lastCharIsError = false;
 
 std::string FormatPtrHex(std::uintptr_t value) {
     std::ostringstream oss;
@@ -201,6 +321,7 @@ void __stdcall HookedGameTick(void* pGame) {
     if (!clientBytes) {
         std::lock_guard<std::mutex> lock(g_mutex);
         g_cursorState = {};
+        g_charSnapshot = {};
         g_prevCursorItem = nullptr;
         g_lastTickMs = ::GetTickCount64();
         return;
@@ -210,6 +331,7 @@ void __stdcall HookedGameTick(void* pGame) {
     if (!pPlayer) {
         std::lock_guard<std::mutex> lock(g_mutex);
         g_cursorState = {};
+        g_charSnapshot = {};
         g_prevCursorItem = nullptr;
         g_lastTickMs = ::GetTickCount64();
         return;
@@ -221,9 +343,405 @@ void __stdcall HookedGameTick(void* pGame) {
     if (playerType != kUnitTypePlayer || !pInventory) {
         std::lock_guard<std::mutex> lock(g_mutex);
         g_cursorState = {};
+        g_charSnapshot = {};
         g_prevCursorItem = nullptr;
         g_lastTickMs = ::GetTickCount64();
         return;
+    }
+
+    auto readBaseStat = [&](int statId) -> int {
+        if (g_fnGetUnitBaseStat) {
+            return g_fnGetUnitBaseStat(pPlayer, statId, 0);
+        }
+        return g_fnGetUnitStat(pPlayer, statId, 0);
+    };
+
+    auto setAndSendStat = [&](int statId, uint32_t val) {
+        if (g_fnSetUnitStat) {
+            g_fnSetUnitStat(pPlayer, statId, static_cast<int>(val), 0);
+        }
+        if (g_fnSendStatPacket) {
+            CallSendStatPacket(g_fnSendStatPacket, const_cast<uint8_t*>(clientBytes), static_cast<uint16_t>(statId), val);
+        }
+    };
+
+    // Capture queued character actions
+    bool doRespec = false;
+    bool doStats = false;
+    CharacterStatsRequest statsReq;
+    bool doSkills = false;
+    std::vector<std::pair<int, int>> skillsReq;
+    bool doQuests = false;
+    int questDiff = 0;
+    std::array<bool, 42> questBits{};
+    bool doCompleteAll = false;
+    int completeAllDiff = -1;
+    bool doReward = false;
+    QuestRewardType rewardType = QuestRewardType::DenSkill;
+    bool doWaypoints = false;
+    int wpDiff = 0;
+    uint64_t wpMask = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        if (g_pendingRespec) {
+            g_pendingRespec = false;
+            doRespec = true;
+        }
+        if (g_hasPendingStats) {
+            g_hasPendingStats = false;
+            doStats = true;
+            statsReq = g_pendingStats;
+        }
+        if (g_hasPendingSkills) {
+            g_hasPendingSkills = false;
+            doSkills = true;
+            skillsReq = std::move(g_pendingSkills);
+            g_pendingSkills.clear();
+        }
+        if (g_hasPendingQuests) {
+            g_hasPendingQuests = false;
+            doQuests = true;
+            questDiff = g_pendingQuestDiff;
+            questBits = g_pendingQuestBits;
+        }
+        if (g_hasPendingCompleteAll) {
+            g_hasPendingCompleteAll = false;
+            doCompleteAll = true;
+            completeAllDiff = g_pendingCompleteAllDiff;
+        }
+        if (g_hasPendingReward) {
+            g_hasPendingReward = false;
+            doReward = true;
+            rewardType = g_pendingReward;
+        }
+        if (g_hasPendingWaypoints) {
+            g_hasPendingWaypoints = false;
+            doWaypoints = true;
+            wpDiff = g_pendingWpDiff;
+            wpMask = g_pendingWpMask;
+        }
+    }
+
+    auto setCharResult = [](const std::string& msg, bool isError) {
+        {
+            std::lock_guard<std::mutex> lock(g_mutex);
+            g_lastCharResult = msg;
+            g_lastCharIsError = isError;
+        }
+        if (isError) {
+            Logger::Instance().Warn("Character action failed: " + msg);
+        } else {
+            Logger::Instance().Info("Character: " + msg);
+        }
+    };
+
+    const int currentDiff = static_cast<int>(*(gameBytes + 0x6D));
+    uint8_t* pPlayerData = g_fnGetPlayerData
+        ? static_cast<uint8_t*>(g_fnGetPlayerData(pPlayer))
+        : *reinterpret_cast<uint8_t* const*>(playerBytes + 0x14);
+
+    if (doRespec) {
+        if (!g_fnResetStats || !g_fnResetSkills || !g_fnRespecFinish) {
+            setCharResult("Respec function addresses not verified.", true);
+        } else {
+            g_fnResetStats(pPlayer);
+            CallResetSkills(g_fnResetSkills, pPlayer, pGame);
+            CallRespecFinish(g_fnRespecFinish, pPlayer);
+            if (g_fnSetUpdateFlag) {
+                g_fnSetUpdateFlag(pPlayer, 1);
+            }
+            setCharResult("Character respec complete (stats & skills reset).", false);
+        }
+    }
+
+    if (doStats) {
+        setAndSendStat(kStatStrength, static_cast<uint32_t>(statsReq.strength));
+        setAndSendStat(kStatDexterity, static_cast<uint32_t>(statsReq.dexterity));
+        setAndSendStat(kStatEnergy, static_cast<uint32_t>(statsReq.energy));
+        setAndSendStat(kStatVitality, static_cast<uint32_t>(statsReq.vitality));
+        setAndSendStat(kStatLevel, static_cast<uint32_t>(statsReq.level));
+        setAndSendStat(kStatExperience, statsReq.experience);
+        if (statsReq.updateExpBounds && g_fnSetUnitStat) {
+            g_fnSetUnitStat(pPlayer, kStatLastExp, static_cast<int>(statsReq.lastExp), 0);
+            g_fnSetUnitStat(pPlayer, kStatNextExp, static_cast<int>(statsReq.nextExp), 0);
+        }
+        setAndSendStat(kStatStatPts, static_cast<uint32_t>(statsReq.statPoints));
+        setAndSendStat(kStatNewSkills, static_cast<uint32_t>(statsReq.skillPoints));
+        if (g_fnSetUpdateFlag) {
+            g_fnSetUpdateFlag(pPlayer, 1);
+        }
+        setCharResult("Applied character stats.", false);
+    }
+
+    if (doSkills) {
+        auto* pInfo = *reinterpret_cast<uint8_t* const*>(playerBytes + 0xA8);
+        int updated = 0;
+        int created = 0;
+
+        auto findSkillNode = [&](int targetSkillId) -> uint8_t* {
+            if (!pInfo) return nullptr;
+            auto* pSkill = *reinterpret_cast<uint8_t* const*>(pInfo + 0x04);
+            int guard = 0;
+            while (pSkill && guard < 512) {
+                ++guard;
+                const int32_t itemId = *reinterpret_cast<const int32_t*>(pSkill + 0x34);
+                auto* pSkillsTxt = *reinterpret_cast<const uint8_t* const*>(pSkill + 0x00);
+                if (itemId == -1 && pSkillsTxt) {
+                    const int sid = static_cast<int>(*reinterpret_cast<const int16_t*>(pSkillsTxt + 0x00));
+                    if (sid == targetSkillId) {
+                        return pSkill;
+                    }
+                }
+                pSkill = *reinterpret_cast<uint8_t* const*>(pSkill + 0x04);
+            }
+            return nullptr;
+        };
+
+        for (const auto& kv : skillsReq) {
+            const int skillId = kv.first;
+            const int clamped = kv.second < 0 ? 0 : (kv.second > 99 ? 99 : kv.second);
+            uint8_t* pSkill = findSkillNode(skillId);
+            bool justCreated = false;
+            if (!pSkill && clamped > 0 && g_fnAssignSkill) {
+                pSkill = static_cast<uint8_t*>(g_fnAssignSkill(pPlayer, skillId));
+                if (pSkill) {
+                    // Refresh pInfo pointer in case it was just created
+                    pInfo = *reinterpret_cast<uint8_t* const*>(playerBytes + 0xA8);
+                    justCreated = true;
+                    ++created;
+                }
+            }
+            if (pSkill) {
+                const int prevLvl = *reinterpret_cast<const int32_t*>(pSkill + 0x28);
+                if (prevLvl != clamped || justCreated) {
+                    *reinterpret_cast<int32_t*>(pSkill + 0x28) = clamped;
+                    if (g_fnSendSkillPacket) {
+                        CallSendSkillPacket(
+                            g_fnSendSkillPacket,
+                            const_cast<uint8_t*>(clientBytes),
+                            pPlayer,
+                            static_cast<uint32_t>(skillId),
+                            static_cast<uint32_t>(clamped),
+                            0);
+                    }
+                    ++updated;
+                }
+            }
+        }
+        if (g_fnSetUpdateFlag) {
+            g_fnSetUpdateFlag(pPlayer, 1);
+        }
+        setCharResult(
+            "Applied skill levels (" + std::to_string(updated) + " updated, " +
+            std::to_string(created) + " added).",
+            false);
+    }
+
+    auto raiseClientProgression = [&](int completedDiff) {
+        auto* mutableClient = const_cast<uint8_t*>(clientBytes);
+        uint16_t* pSaveFlags = reinterpret_cast<uint16_t*>(mutableClient + 0x0A);
+        const uint16_t flags = *pSaveFlags;
+        const uint16_t step = (flags & 0x0020u) ? 5u : 4u; // Expansion vs Classic
+        uint16_t newProg = static_cast<uint16_t>((completedDiff + 1) * step);
+        if (newProg > 15u) newProg = 15u;
+        const uint16_t curProg = static_cast<uint16_t>((flags >> 8) & 0x1Fu);
+        if (newProg > curProg) {
+            *pSaveFlags = static_cast<uint16_t>((flags & 0xE0FFu) | (newProg << 8));
+        }
+    };
+
+    if (doQuests && pPlayerData && questDiff >= 0 && questDiff <= 2) {
+        auto* pQuestData = *reinterpret_cast<uint8_t* const*>(pPlayerData + 0x10 + questDiff * 4);
+        auto* buf = pQuestData ? *reinterpret_cast<uint16_t* const*>(pQuestData + 0x00) : nullptr;
+        if (!buf) {
+            setCharResult("Quest buffer unavailable for selected difficulty.", true);
+        } else {
+            for (int q = 0; q < 42; ++q) {
+                if (questBits[q]) {
+                    buf[q] |= 0x0001u;
+                } else {
+                    buf[q] &= static_cast<uint16_t>(~0x0001u);
+                }
+            }
+            // Keep act-transition flags aligned with act boss quests
+            auto syncFlag = [&](int bossQ, int travelQ) {
+                if (questBits[bossQ]) {
+                    buf[travelQ] |= 0x0001u;
+                } else {
+                    buf[travelQ] &= static_cast<uint16_t>(~0x0001u);
+                }
+            };
+            syncFlag(6, 7);   // Andariel -> Act 2
+            syncFlag(14, 15); // Duriel -> Act 3
+            syncFlag(22, 23); // Mephisto -> Act 4
+            syncFlag(26, 28); // Diablo -> Act 5
+            if (questBits[40]) {
+                raiseClientProgression(questDiff);
+            }
+            if (questDiff == currentDiff && g_fnSendQuestLog) {
+                g_fnSendQuestLog(pGame, pPlayer);
+            }
+            const char* diffNames[3] = {"Normal", "Nightmare", "Hell"};
+            setCharResult(std::string("Updated quests for ") + diffNames[questDiff] + ".", false);
+        }
+    }
+
+    if (doCompleteAll && pPlayerData) {
+        static constexpr std::array<int, 31> kAllQuestIds = {
+            1, 2, 3, 4, 5, 6, 7,
+            9, 10, 11, 12, 13, 14, 15,
+            17, 18, 19, 20, 21, 22, 23,
+            25, 26, 27, 28,
+            35, 36, 37, 38, 39, 40
+        };
+        const int startDiff = (completeAllDiff >= 0 && completeAllDiff <= 2) ? completeAllDiff : 0;
+        const int endDiff = (completeAllDiff >= 0 && completeAllDiff <= 2) ? completeAllDiff : 2;
+        for (int d = startDiff; d <= endDiff; ++d) {
+            auto* pQuestData = *reinterpret_cast<uint8_t* const*>(pPlayerData + 0x10 + d * 4);
+            auto* buf = pQuestData ? *reinterpret_cast<uint16_t* const*>(pQuestData + 0x00) : nullptr;
+            if (!buf) continue;
+            for (int qid : kAllQuestIds) {
+                buf[qid] |= 0x0001u;
+            }
+            raiseClientProgression(d);
+        }
+        if (g_fnSendQuestLog) {
+            g_fnSendQuestLog(pGame, pPlayer);
+        }
+        if (completeAllDiff < 0) {
+            setCharResult("Completed all quests for Normal, Nightmare, and Hell.", false);
+        } else {
+            const char* diffNames[3] = {"Normal", "Nightmare", "Hell"};
+            setCharResult(std::string("Completed all quests for ") + diffNames[completeAllDiff] + ".", false);
+        }
+    }
+
+    if (doReward && g_fnAddUnitStat) {
+        auto addAndSync = [&](int statId, int delta) {
+            g_fnAddUnitStat(pPlayer, statId, delta, 0);
+            if (g_fnSendStatPacket) {
+                const uint32_t newVal = static_cast<uint32_t>(readBaseStat(statId));
+                CallSendStatPacket(g_fnSendStatPacket, const_cast<uint8_t*>(clientBytes), static_cast<uint16_t>(statId), newVal);
+            }
+        };
+        auto grantSkills = [&](int count) { addAndSync(kStatNewSkills, count); };
+        auto grantStats = [&](int count) { addAndSync(kStatStatPts, count); };
+        auto grantLife = [&](int amount) {
+            g_fnAddUnitStat(pPlayer, kStatMaxHp, amount << 8, 0);
+            g_fnAddUnitStat(pPlayer, kStatHitPoints, amount << 8, 0);
+        };
+        auto grantRes = [&](int amount) {
+            addAndSync(kStatFireResist, amount);
+            addAndSync(kStatLightResist, amount);
+            addAndSync(kStatColdResist, amount);
+            addAndSync(kStatPoisonResist, amount);
+        };
+        switch (rewardType) {
+            case QuestRewardType::DenSkill:
+                grantSkills(1);
+                setCharResult("Granted Den of Evil reward (+1 Skill Point).", false);
+                break;
+            case QuestRewardType::RadamentSkill:
+                grantSkills(1);
+                setCharResult("Granted Radament reward (+1 Skill Point).", false);
+                break;
+            case QuestRewardType::GoldenBirdLife:
+                grantLife(20);
+                setCharResult("Granted Golden Bird reward (+20 Max Life).", false);
+                break;
+            case QuestRewardType::LamEsenStats:
+                grantStats(5);
+                setCharResult("Granted Lam Esen reward (+5 Stat Points).", false);
+                break;
+            case QuestRewardType::IzualSkills:
+                grantSkills(2);
+                setCharResult("Granted Izual reward (+2 Skill Points).", false);
+                break;
+            case QuestRewardType::AnyaResist:
+                grantRes(10);
+                setCharResult("Granted Anya reward (+10 All Resistances).", false);
+                break;
+            case QuestRewardType::AllOneDifficulty:
+                grantSkills(4);
+                grantStats(5);
+                grantLife(20);
+                grantRes(10);
+                setCharResult("Granted 1 difficulty of quest rewards (+4 Skill, +5 Stat, +20 Life, +10 All Res).", false);
+                break;
+        }
+        if (g_fnSetUpdateFlag) {
+            g_fnSetUpdateFlag(pPlayer, 1);
+        }
+    }
+
+    if (doWaypoints && pPlayerData && wpDiff >= 0 && wpDiff <= 2) {
+        auto* pWpData = *reinterpret_cast<uint8_t* const*>(pPlayerData + 0x1C + wpDiff * 4);
+        if (!pWpData) {
+            setCharResult("Waypoint buffer unavailable for selected difficulty.", true);
+        } else {
+            *reinterpret_cast<uint16_t*>(pWpData + 0x00) = 0x0102u;
+            uint64_t masked = wpMask & ((1ULL << 39) - 1ULL);
+            for (int b = 0; b < 5; ++b) {
+                pWpData[2 + b] = static_cast<uint8_t>((masked >> (b * 8)) & 0xFFu);
+            }
+            const char* diffNames[3] = {"Normal", "Nightmare", "Hell"};
+            setCharResult(std::string("Updated waypoints for ") + diffNames[wpDiff] + ".", false);
+        }
+    }
+
+    // Build live character snapshot
+    CharacterSnapshot snap;
+    snap.inGame = true;
+    snap.classId = static_cast<int>(*reinterpret_cast<const uint32_t*>(playerBytes + 0x04));
+    snap.currentDifficulty = (currentDiff >= 0 && currentDiff <= 2) ? currentDiff : 0;
+    snap.strength = readBaseStat(kStatStrength);
+    snap.dexterity = readBaseStat(kStatDexterity);
+    snap.energy = readBaseStat(kStatEnergy);
+    snap.vitality = readBaseStat(kStatVitality);
+    snap.level = readBaseStat(kStatLevel);
+    snap.experience = static_cast<uint32_t>(readBaseStat(kStatExperience));
+    snap.statPoints = readBaseStat(kStatStatPts);
+    snap.skillPoints = readBaseStat(kStatNewSkills);
+
+    if (auto* pInfo = *reinterpret_cast<const uint8_t* const*>(playerBytes + 0xA8)) {
+        auto* pSkill = *reinterpret_cast<const uint8_t* const*>(pInfo + 0x04);
+        int guard = 0;
+        while (pSkill && guard < 512) {
+            ++guard;
+            const int32_t itemId = *reinterpret_cast<const int32_t*>(pSkill + 0x34);
+            auto* pSkillsTxt = *reinterpret_cast<const uint8_t* const*>(pSkill + 0x00);
+            if (itemId == -1 && pSkillsTxt) {
+                const int skillId = static_cast<int>(*reinterpret_cast<const int16_t*>(pSkillsTxt + 0x00));
+                const int baseLvl = *reinterpret_cast<const int32_t*>(pSkill + 0x28);
+                snap.skills.emplace_back(skillId, baseLvl);
+            }
+            pSkill = *reinterpret_cast<const uint8_t* const*>(pSkill + 0x04);
+        }
+    }
+
+    if (pPlayerData) {
+        for (int d = 0; d < 3; ++d) {
+            auto* pQuestData = *reinterpret_cast<const uint8_t* const*>(pPlayerData + 0x10 + d * 4);
+            auto* buf = pQuestData ? *reinterpret_cast<const uint16_t* const*>(pQuestData + 0x00) : nullptr;
+            if (buf) {
+                for (int q = 0; q < 42; ++q) {
+                    snap.quests[d][q] = (buf[q] & 0x0001u) != 0;
+                }
+            }
+            auto* pWpData = *reinterpret_cast<const uint8_t* const*>(pPlayerData + 0x1C + d * 4);
+            if (pWpData) {
+                uint64_t mask = 0;
+                for (int b = 0; b < 5; ++b) {
+                    mask |= static_cast<uint64_t>(pWpData[2 + b]) << (b * 8);
+                }
+                snap.waypoints[d] = mask & ((1ULL << 39) - 1ULL);
+            }
+        }
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        g_charSnapshot = std::move(snap);
     }
 
     void* pCursorItem = g_fnGetCursorItem(pInventory);
@@ -505,8 +1023,16 @@ bool Install() {
         ::GetProcAddress(d2common, MAKEINTRESOURCEA(kOrdInventoryGetCursorItem)));
     g_fnGetUnitStat = reinterpret_cast<GetUnitStatSignedFn>(
         ::GetProcAddress(d2common, MAKEINTRESOURCEA(kOrdGetUnitStatSigned)));
+    g_fnGetUnitBaseStat = reinterpret_cast<GetUnitBaseStatFn>(
+        ::GetProcAddress(d2common, MAKEINTRESOURCEA(kOrdGetUnitBaseStat)));
     g_fnSetUnitStat = reinterpret_cast<SetUnitStatFn>(
         ::GetProcAddress(d2common, MAKEINTRESOURCEA(kOrdSetUnitStat)));
+    g_fnAddUnitStat = reinterpret_cast<AddUnitStatFn>(
+        ::GetProcAddress(d2common, MAKEINTRESOURCEA(kOrdAddUnitStat)));
+    g_fnGetPlayerData = reinterpret_cast<GetPlayerDataFn>(
+        ::GetProcAddress(d2common, MAKEINTRESOURCEA(kOrdGetPlayerData)));
+    g_fnAssignSkill = reinterpret_cast<AssignSkillFn>(
+        ::GetProcAddress(d2common, MAKEINTRESOURCEA(kOrdAssignSkill)));
     g_fnSetUpdateFlag = reinterpret_cast<UnitsSetUpdateFlagFn>(
         ::GetProcAddress(d2common, MAKEINTRESOURCEA(kOrdUnitsSetUpdateFlag)));
     g_fnGetItemType = reinterpret_cast<ItemsGetItemTypeFn>(
@@ -552,6 +1078,37 @@ bool Install() {
             FormatPtrHex(reinterpret_cast<std::uintptr_t>(createItemAddr)) + ".");
     }
 
+    void* resetStatsAddr = reinterpret_cast<void*>(gameBase + kRvaResetStats);
+    void* resetSkillsAddr = reinterpret_cast<void*>(gameBase + kRvaResetSkills);
+    void* respecFinishAddr = reinterpret_cast<void*>(gameBase + kRvaRespecFinish);
+    if (VerifyPrologue(resetStatsAddr, kResetStatsPrologue) &&
+        VerifyPrologue(resetSkillsAddr, kResetSkillsPrologue) &&
+        VerifyPrologue(respecFinishAddr, kRespecFinishPrologue)) {
+        g_fnResetStats = reinterpret_cast<ResetStatsFn>(resetStatsAddr);
+        g_fnResetSkills = resetSkillsAddr;
+        g_fnRespecFinish = respecFinishAddr;
+        g_respecSupported.store(true, std::memory_order_release);
+        Logger::Instance().Info("Verified D2Game.dll respec sequence (0x0D29F0 / 0x0A1280 / 0x0EAF80).");
+    } else {
+        Logger::Instance().Warn("CorruptionHook: Respec prologue mismatch; respec button disabled.");
+    }
+
+    void* sendStatAddr = reinterpret_cast<void*>(gameBase + kRvaSendStatPacket);
+    if (VerifyPrologue(sendStatAddr, kSendStatPacketPrologue)) {
+        g_fnSendStatPacket = sendStatAddr;
+        Logger::Instance().Info("Verified D2Game.dll+0x08BD00 (SendStatPacket).");
+    }
+    void* sendSkillAddr = reinterpret_cast<void*>(gameBase + kRvaSendSkillPacket);
+    if (VerifyPrologue(sendSkillAddr, kSendSkillPacketPrologue)) {
+        g_fnSendSkillPacket = sendSkillAddr;
+        Logger::Instance().Info("Verified D2Game.dll+0x08D5F0 (SendSkillPacket).");
+    }
+    void* sendQuestAddr = reinterpret_cast<void*>(gameBase + kRvaSendQuestLog);
+    if (VerifyPrologue(sendQuestAddr, kSendQuestLogPrologue)) {
+        g_fnSendQuestLog = reinterpret_cast<SendQuestLogFn>(sendQuestAddr);
+        Logger::Instance().Info("Verified D2Game.dll+0x035640 (SendQuestLog).");
+    }
+
     MH_STATUS status = MH_Initialize();
     if (status != MH_OK && status != MH_ERROR_ALREADY_INITIALIZED) {
         Logger::Instance().Error(
@@ -592,6 +1149,7 @@ void Uninstall(bool processTerminating) {
     g_cursorArmed.store(false, std::memory_order_release);
     g_directSupported.store(false, std::memory_order_release);
     g_itemRollSupported.store(false, std::memory_order_release);
+    g_respecSupported.store(false, std::memory_order_release);
 
     {
         std::lock_guard<std::mutex> lock(g_mutex);
@@ -600,6 +1158,15 @@ void Uninstall(bool processTerminating) {
         g_cursorArmedRequest = {};
         g_prevCursorItem = nullptr;
         g_cursorState = {};
+        g_charSnapshot = {};
+        g_pendingRespec = false;
+        g_hasPendingStats = false;
+        g_hasPendingSkills = false;
+        g_pendingSkills.clear();
+        g_hasPendingQuests = false;
+        g_hasPendingCompleteAll = false;
+        g_hasPendingReward = false;
+        g_hasPendingWaypoints = false;
     }
 
     if (!processTerminating && g_installed.load(std::memory_order_acquire) && g_gameTickTarget) {
@@ -614,13 +1181,23 @@ void Uninstall(bool processTerminating) {
     g_fnAssignProperty = nullptr;
     g_fnGetCursorItem = nullptr;
     g_fnGetUnitStat = nullptr;
+    g_fnGetUnitBaseStat = nullptr;
     g_fnSetUnitStat = nullptr;
+    g_fnAddUnitStat = nullptr;
+    g_fnGetPlayerData = nullptr;
+    g_fnAssignSkill = nullptr;
     g_fnSetUpdateFlag = nullptr;
     g_fnGetItemType = nullptr;
     g_fnInventoryUpdateItem = nullptr;
     g_fnSyncInventory = nullptr;
     g_fnSendItemPacket = nullptr;
     g_fnCreateItem = nullptr;
+    g_fnResetStats = nullptr;
+    g_fnResetSkills = nullptr;
+    g_fnRespecFinish = nullptr;
+    g_fnSendStatPacket = nullptr;
+    g_fnSendSkillPacket = nullptr;
+    g_fnSendQuestLog = nullptr;
 }
 
 bool IsDirectSupported() {
@@ -727,6 +1304,117 @@ std::string GetLastItemRollResult() {
 bool IsLastItemRollError() {
     std::lock_guard<std::mutex> lock(g_mutex);
     return g_lastItemRollIsError;
+}
+
+bool IsRespecSupported() {
+    return g_respecSupported.load(std::memory_order_acquire) &&
+           g_directSupported.load(std::memory_order_acquire);
+}
+
+CharacterSnapshot GetCharacterSnapshot() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    const ULONGLONG now = ::GetTickCount64();
+    if (g_lastTickMs == 0 || (now - g_lastTickMs) > 500) {
+        return {};
+    }
+    return g_charSnapshot;
+}
+
+bool QueueRespec() {
+    if (!IsRespecSupported()) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingRespec = true;
+    g_lastCharResult = "Respec queued...";
+    g_lastCharIsError = false;
+    return true;
+}
+
+bool QueueApplyStats(const CharacterStatsRequest& request) {
+    if (!g_directSupported.load(std::memory_order_acquire)) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingStats = request;
+    g_hasPendingStats = true;
+    g_lastCharResult = "Applying stats...";
+    g_lastCharIsError = false;
+    return true;
+}
+
+bool QueueApplySkills(const std::vector<std::pair<int, int>>& skills) {
+    if (!g_directSupported.load(std::memory_order_acquire)) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingSkills = skills;
+    g_hasPendingSkills = true;
+    g_lastCharResult = "Applying skill levels...";
+    g_lastCharIsError = false;
+    return true;
+}
+
+bool QueueApplyQuests(int difficulty, const std::array<bool, 42>& completed) {
+    if (!g_directSupported.load(std::memory_order_acquire) || difficulty < 0 || difficulty > 2) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingQuestDiff = difficulty;
+    g_pendingQuestBits = completed;
+    g_hasPendingQuests = true;
+    g_lastCharResult = "Updating quests...";
+    g_lastCharIsError = false;
+    return true;
+}
+
+bool QueueCompleteAllQuests(int difficulty) {
+    if (!g_directSupported.load(std::memory_order_acquire) || difficulty < -1 || difficulty > 2) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingCompleteAllDiff = difficulty;
+    g_hasPendingCompleteAll = true;
+    g_lastCharResult = (difficulty < 0)
+        ? "Completing all quests (all difficulties)..."
+        : "Completing all quests for selected difficulty...";
+    g_lastCharIsError = false;
+    return true;
+}
+
+bool QueueGrantQuestReward(QuestRewardType reward) {
+    if (!g_directSupported.load(std::memory_order_acquire)) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingReward = reward;
+    g_hasPendingReward = true;
+    g_lastCharResult = "Granting quest reward...";
+    g_lastCharIsError = false;
+    return true;
+}
+
+bool QueueApplyWaypoints(int difficulty, uint64_t mask) {
+    if (!g_directSupported.load(std::memory_order_acquire) || difficulty < 0 || difficulty > 2) {
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(g_mutex);
+    g_pendingWpDiff = difficulty;
+    g_pendingWpMask = mask;
+    g_hasPendingWaypoints = true;
+    g_lastCharResult = "Updating waypoints...";
+    g_lastCharIsError = false;
+    return true;
+}
+
+std::string GetLastCharacterResult() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_lastCharResult;
+}
+
+bool IsLastCharacterError() {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_lastCharIsError;
 }
 
 bool IsInstalled() {
